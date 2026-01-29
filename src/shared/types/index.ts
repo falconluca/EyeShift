@@ -29,10 +29,6 @@ export interface OverlayConfig {
   customColor?: string;
   /** 透明度 (0-100) */
   opacity: number;
-  /** 是否启用动画 */
-  animate: boolean;
-  /** 动画持续时间 (ms) */
-  animationDuration: number;
 }
 
 /**

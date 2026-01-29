@@ -5,8 +5,6 @@ export const DEFAULT_OVERLAY_CONFIG = {
   enabled: false,
   color: 'warm' as const,
   opacity: 30,
-  animate: true,
-  animationDuration: 300,
 };
 
 /**
@@ -21,8 +19,6 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'warm' as const,
       opacity: 30,
-      animate: true,
-      animationDuration: 300,
     },
   },
   {
@@ -33,8 +29,6 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'gray' as const,
       opacity: 25,
-      animate: true,
-      animationDuration: 300,
     },
   },
   {
@@ -45,8 +39,6 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'sepia' as const,
       opacity: 35,
-      animate: true,
-      animationDuration: 300,
     },
   },
 ];
@@ -104,15 +96,6 @@ export const MESSAGE_TYPES = {
  * 蒙版元素 ID
  */
 export const OVERLAY_ELEMENT_ID = 'eyeshift-overlay';
-
-/**
- * 动画状态
- */
-export const ANIMATION_STATES = {
-  IDLE: 'idle',
-  ENTERING: 'entering',
-  EXITING: 'exiting',
-} as const;
 
 /**
  * 调试模式开关（设置为 true 启用调试日志）
