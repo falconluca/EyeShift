@@ -4,11 +4,6 @@
 export type OverlayColor = 'warm' | 'gray' | 'sepia' | 'custom';
 
 /**
- * 蒙版混合模式
- */
-export type BlendMode = 'multiply' | 'overlay' | 'soft-light' | 'hard-light' | 'color' | 'luminosity';
-
-/**
  * 单个预设配置
  */
 export interface Preset {
@@ -34,8 +29,6 @@ export interface OverlayConfig {
   customColor?: string;
   /** 透明度 (0-100) */
   opacity: number;
-  /** 混合模式 */
-  blendMode: BlendMode;
   /** 是否启用动画 */
   animate: boolean;
   /** 动画持续时间 (ms) */
@@ -91,7 +84,7 @@ export type ContentMessage =
  * Background 消息类型
  */
 export type BackgroundMessage =
-  | { type: 'GET_CONFIG' }
+  | { type: 'GET_CONFIG'; url?: string }
   | { type: 'UPDATE_CONFIG'; config: OverlayConfig }
   | { type: 'TOGGLE_OVERLAY' }
   | { type: 'CHECK_WHITELIST'; url: string }

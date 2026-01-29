@@ -51,7 +51,6 @@ class PopupApp {
       'status-text',
       'opacity-slider',
       'opacity-value',
-      'blend-mode-select',
       'animation-toggle',
       'save-preset-btn',
       'add-preset-btn',
@@ -105,12 +104,6 @@ class PopupApp {
     this.elements['opacity-slider']?.addEventListener('input', (e) => {
       const value = (e.target as HTMLInputElement).value;
       this.updateOpacity(parseInt(value));
-    });
-
-    // 混合模式选择
-    this.elements['blend-mode-select']?.addEventListener('change', (e) => {
-      const value = (e.target as HTMLSelectElement).value;
-      this.updateBlendMode(value as any);
     });
 
     // 动画切换
@@ -276,10 +269,6 @@ class PopupApp {
     opacitySlider.value = config.opacity.toString();
     opacityValue.textContent = config.opacity.toString();
 
-    // 更新混合模式选择
-    const blendModeSelect = this.elements['blend-mode-select'] as HTMLSelectElement;
-    blendModeSelect.value = config.blendMode;
-
     // 更新动画切换
     const animationToggle = this.elements['animation-toggle'] as HTMLInputElement;
     animationToggle.checked = config.animate;
@@ -444,16 +433,6 @@ class PopupApp {
     this.state.config.opacity = value;
     (this.elements['opacity-value'] as HTMLSpanElement).textContent = value.toString();
 
-    await this.updateConfig();
-  }
-
-  /**
-   * 更新混合模式
-   */
-  private async updateBlendMode(value: any): Promise<void> {
-    if (!this.state) return;
-
-    this.state.config.blendMode = value;
     await this.updateConfig();
   }
 

@@ -107,10 +107,21 @@ async function shouldApplyOverlay(tabId: number): Promise<boolean> {
 /**
  * 处理获取配置消息
  */
-async function handleGetConfig(): Promise<{ config: OverlayConfig }> {
+async function handleGetConfig(url?: string): Promise<{ config: OverlayConfig }> {
   const storage = await getStorage();
   logger.log('handleGetConfig():', storage.config);
-  return { config: storage.config };
+
+  // 如果提供了 URL，检查是否在白名单中
+  let config = { ...storage.config };
+  if (url) {
+    const matchResult = checkWhitelist(url, storage.whitelist);
+    if (matchResult.matched) {
+      logger.log('URL in whitelist, disabling overlay:', url);
+      config = { ...config, enabled: false };
+    }
+  }
+
+  return { config };
 }
 
 /**
@@ -171,7 +182,7 @@ async function handleGetPresets(): Promise<{ presets: Preset[]; currentPresetId:
 /**
  * 处理添加预设消息
  */
-async function handleAddPreset(preset: Omit<Preset, 'id'>): Promise<{ success: boolean; preset?: Preset; error?: string }> {
+async function handleAddPreset(preset: Omit<Preset, 'id'>): Promise<{ success: boolean; preset?: Preset; presets?: Preset[]; error?: string }> {
   logger.log('handleAddPreset():', preset);
 
   const storage = await getStorage();
@@ -186,7 +197,7 @@ async function handleAddPreset(preset: Omit<Preset, 'id'>): Promise<{ success: b
 
   const newPreset = newPresets.find(p => p.name === preset.name);
   logger.log('Preset added:', newPreset);
-  return { success: true, preset: newPreset };
+  return { success: true, preset: newPreset, presets: newPresets };
 }
 
 /**

@@ -97,12 +97,11 @@ class OverlayManager {
     logger.log('Config:', config);
     logger.log('Color value:', colorValue);
     logger.log('Opacity:', finalOpacity);
-    logger.log('Blend mode:', config.blendMode);
     logger.log('Animate:', animate);
 
-    // 设置背景色和混合模式
+    // 设置背景色和混合模式（固定使用 multiply）
     this.overlay.style.backgroundColor = `rgb(${colorValue})`;
-    this.overlay.style.mixBlendMode = config.blendMode;
+    this.overlay.style.mixBlendMode = 'multiply';
 
     // 处理动画
     if (animate && config.animate) {
@@ -230,9 +229,9 @@ async function init(): Promise<void> {
   });
   logger.log('Message listener registered');
 
-  // 请求初始配置
+  // 请求初始配置（包含当前 URL 用于白名单检查）
   logger.log('Requesting initial config from background...');
-  chrome.runtime.sendMessage({ type: 'GET_CONFIG' }, (response) => {
+  chrome.runtime.sendMessage({ type: 'GET_CONFIG', url: window.location.href }, (response) => {
     logger.log('Received config response:', response);
 
     if (response?.config) {
