@@ -148,6 +148,51 @@
             </div>
           </div>
 
+          <!-- Animation Type -->
+          <div class="mb-5">
+            <label class="block text-sm font-display font-semibold text-text-primary mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 3.214L13 21l-2.286-6.857L5 12l5.714-3.214L13 3" />
+              </svg>
+              动画效果
+            </label>
+            <select id="animation-type" class="w-full py-2.5 px-3 text-sm font-body font-medium text-text-primary bg-white border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+              <option value="expand">扩散收缩</option>
+              <option value="fade">淡入淡出</option>
+              <option value="slide-vertical">上下滑动</option>
+              <option value="slide-horizontal">左右滑动</option>
+              <option value="rotate-scale">旋转缩放</option>
+              <option value="ripple">波纹扩散</option>
+            </select>
+          </div>
+
+          <!-- Animation Duration -->
+          <div class="mb-5">
+            <label class="block text-sm font-display font-semibold text-text-primary mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              动画时长
+              <span id="animation-duration-value" class="ml-auto text-primary font-bold">1.0s</span>
+            </label>
+            <div class="relative">
+              <input
+                type="range"
+                id="animation-duration-slider"
+                min="500"
+                max="2000"
+                step="100"
+                value="1000"
+                class="w-full h-2.5 rounded-full appearance-none cursor-pointer opacity-slider"
+              >
+              <div class="flex justify-between text-xs text-text-muted mt-1.5 font-medium">
+                <span>0.5s</span>
+                <span>1.25s</span>
+                <span>2.0s</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Save as Preset Button -->
           <button
             id="save-preset-btn"

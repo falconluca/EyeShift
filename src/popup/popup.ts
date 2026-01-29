@@ -1,5 +1,5 @@
 import type { OverlayConfig, Preset, WhitelistRule } from "../shared/types";
-import { COLOR_MAP, MESSAGE_TYPES } from "../shared/constants";
+import { COLOR_MAP, MESSAGE_TYPES, ANIMATION_TYPES } from "../shared/constants";
 
 /**
  * Popup 应用状态
@@ -51,6 +51,9 @@ class PopupApp {
       "status-text",
       "opacity-slider",
       "opacity-value",
+      "animation-type",
+      "animation-duration-slider",
+      "animation-duration-value",
       "save-preset-btn",
       "add-preset-btn",
       "presets-list",
@@ -104,6 +107,18 @@ class PopupApp {
     this.elements["opacity-slider"]?.addEventListener("input", (e) => {
       const value = (e.target as HTMLInputElement).value;
       this.updateOpacity(parseInt(value));
+    });
+
+    // 动画类型选择器
+    this.elements["animation-type"]?.addEventListener("change", (e) => {
+      const value = (e.target as HTMLSelectElement).value;
+      this.updateAnimation(value as any);
+    });
+
+    // 动画时长滑块
+    this.elements["animation-duration-slider"]?.addEventListener("input", (e) => {
+      const value = (e.target as HTMLInputElement).value;
+      this.updateAnimationDuration(parseInt(value));
     });
 
     // 颜色按钮
@@ -291,6 +306,16 @@ class PopupApp {
         btn.classList.remove("active");
       }
     });
+
+    // 更新动画类型选择器
+    const animationTypeSelect = this.elements["animation-type"] as HTMLSelectElement;
+    animationTypeSelect.value = config.animation;
+
+    // 更新动画时长滑块
+    const animationDurationSlider = this.elements["animation-duration-slider"] as HTMLInputElement;
+    const animationDurationValue = this.elements["animation-duration-value"] as HTMLSpanElement;
+    animationDurationSlider.value = config.animationDuration.toString();
+    animationDurationValue.textContent = (config.animationDuration / 1000).toFixed(1) + "s";
   }
 
   /**
@@ -444,6 +469,29 @@ class PopupApp {
 
     this.state.config.color = color;
     this.renderSettings();
+    await this.updateConfig();
+  }
+
+  /**
+   * 更新动画类型
+   */
+  private async updateAnimation(animation: any): Promise<void> {
+    if (!this.state) return;
+
+    this.state.config.animation = animation;
+    await this.updateConfig();
+  }
+
+  /**
+   * 更新动画时长
+   */
+  private async updateAnimationDuration(duration: number): Promise<void> {
+    if (!this.state) return;
+
+    this.state.config.animationDuration = duration;
+    (this.elements["animation-duration-value"] as HTMLSpanElement).textContent =
+      (duration / 1000).toFixed(1) + "s";
+
     await this.updateConfig();
   }
 
