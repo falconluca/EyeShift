@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EyeShift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body class="bg-background text-text-primary font-sans">
+  <div id="app" class="w-[320px] min-h-[400px]">
+    <!-- Header -->
+    <header class="p-4 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h1 class="text-lg font-semibold text-text-primary">EyeShift</h1>
+        <div id="status-indicator" class="flex items-center gap-2 text-sm">
+          <span class="w-2 h-2 rounded-full bg-gray-400" id="status-dot"></span>
+          <span id="status-text">已关闭</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Toggle -->
+    <div class="p-4">
+      <button
+        id="toggle-button"
+        class="w-full py-3 px-4 rounded-lg font-semibold text-white transition-all duration-200 hover:opacity-90 cursor-pointer"
+        style="background-color: #0D9488;"
+      >
+        开启护眼模式
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="px-4 border-b border-gray-200">
+      <div class="flex gap-1">
+        <button data-tab="settings" class="tab-btn flex-1 py-2 px-3 text-sm font-medium text-primary border-b-2 border-primary cursor-pointer transition-colors duration-200">
+          设置
+        </button>
+        <button data-tab="presets" class="tab-btn flex-1 py-2 px-3 text-sm font-medium text-gray-500 hover:text-primary border-b-2 border-transparent cursor-pointer transition-colors duration-200">
+          预设
+        </button>
+        <button data-tab="whitelist" class="tab-btn flex-1 py-2 px-3 text-sm font-medium text-gray-500 hover:text-primary border-b-2 border-transparent cursor-pointer transition-colors duration-200">
+          白名单
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="p-4">
+      <!-- Settings Tab -->
+      <div id="settings-tab" class="tab-content">
+        <!-- Color -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">蒙版颜色</label>
+          <div class="flex gap-2">
+            <button data-color="warm" class="color-btn flex-1 py-2 px-3 text-sm rounded-md border border-gray-300 hover:border-primary cursor-pointer transition-colors duration-200">
+              暖色
+            </button>
+            <button data-color="gray" class="color-btn flex-1 py-2 px-3 text-sm rounded-md border border-gray-300 hover:border-primary cursor-pointer transition-colors duration-200">
+              灰色
+            </button>
+            <button data-color="sepia" class="color-btn flex-1 py-2 px-3 text-sm rounded-md border border-gray-300 hover:border-primary cursor-pointer transition-colors duration-200">
+              复古
+            </button>
+          </div>
+        </div>
+
+        <!-- Opacity -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">
+            透明度: <span id="opacity-value">30</span>%
+          </label>
+          <input
+            type="range"
+            id="opacity-slider"
+            min="0"
+            max="100"
+            value="30"
+            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#0D9488]"
+          >
+        </div>
+
+        <!-- Blend Mode -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">混合模式</label>
+          <select id="blend-mode-select" class="w-full py-2 px-3 text-sm border border-gray-300 rounded-md focus:border-primary focus:outline-none transition-colors duration-200">
+            <option value="multiply">正片叠底 (Multiply)</option>
+            <option value="overlay">叠加 (Overlay)</option>
+            <option value="soft-light">柔光 (Soft Light)</option>
+            <option value="hard-light">强光 (Hard Light)</option>
+            <option value="color">颜色 (Color)</option>
+            <option value="luminosity">亮度 (Luminosity)</option>
+          </select>
+        </div>
+
+        <!-- Animation Toggle -->
+        <div class="mb-4">
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="animation-toggle" class="w-4 h-4 accent-[#0D9488]" checked>
+            <span class="text-sm">启用过渡动画</span>
+          </label>
+        </div>
+
+        <!-- Save as Preset -->
+        <button
+          id="save-preset-btn"
+          class="w-full py-2 px-4 text-sm font-medium text-primary border border-primary rounded-md hover:bg-primary/5 cursor-pointer transition-colors duration-200"
+        >
+          保存为预设
+        </button>
+      </div>
+
+      <!-- Presets Tab -->
+      <div id="presets-tab" class="tab-content hidden">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-medium">已保存的预设</h3>
+          <button
+            id="add-preset-btn"
+            class="text-sm text-primary hover:text-secondary cursor-pointer transition-colors duration-200"
+          >
+            + 新建
+          </button>
+        </div>
+        <div id="presets-list" class="space-y-2 max-h-[280px] overflow-y-auto">
+          <!-- Presets will be rendered here -->
+        </div>
+      </div>
+
+      <!-- Whitelist Tab -->
+      <div id="whitelist-tab" class="tab-content hidden">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-medium">白名单规则</h3>
+          <button
+            id="add-whitelist-btn"
+            class="text-sm text-primary hover:text-secondary cursor-pointer transition-colors duration-200"
+          >
+            + 新建
+          </button>
+        </div>
+        <div id="whitelist-list" class="space-y-2 max-h-[280px] overflow-y-auto">
+          <!-- Whitelist rules will be rendered here -->
+        </div>
+        <div id="whitelist-empty" class="hidden text-center py-8 text-gray-500 text-sm">
+          暂无白名单规则
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="p-4 border-t border-gray-200 text-center">
+      <p class="text-xs text-gray-500">当前网站状态</p>
+      <p id="site-status" class="text-sm font-medium text-primary">护眼模式已启用</p>
+    </footer>
+  </div>
+
+  <!-- Add Preset Modal -->
+  <div id="add-preset-modal" class="modal-overlay fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50">
+    <div class="modal bg-white rounded-xl p-5 w-80 shadow-xl">
+      <h3 class="text-lg font-semibold mb-4">新建预设</h3>
+      <input
+        type="text"
+        id="preset-name-input"
+        placeholder="预设名称"
+        class="w-full py-2 px-3 text-sm border border-gray-300 rounded-md mb-3 focus:border-primary focus:outline-none transition-colors duration-200"
+      >
+      <div class="flex gap-2 justify-end">
+        <button
+          id="cancel-preset-btn"
+          class="py-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200"
+        >
+          取消
+        </button>
+        <button
+          id="confirm-preset-btn"
+          class="py-2 px-4 text-sm font-medium text-white bg-primary hover:opacity-90 rounded-md cursor-pointer transition-opacity duration-200"
+          style="background-color: #0D9488;"
+        >
+          保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Whitelist Modal -->
+  <div id="add-whitelist-modal" class="modal-overlay fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50">
+    <div class="modal bg-white rounded-xl p-5 w-80 shadow-xl">
+      <h3 class="text-lg font-semibold mb-4">添加白名单规则</h3>
+      <input
+        type="text"
+        id="whitelist-pattern-input"
+        placeholder="*.example.com"
+        class="w-full py-2 px-3 text-sm border border-gray-300 rounded-md mb-3 focus:border-primary focus:outline-none transition-colors duration-200"
+      >
+      <p class="text-xs text-gray-500 mb-3">
+        支持通配符 *，例如：<br>
+        *.google.com - 匹配所有 Google 子域名<br>
+        github.com/* - 匹配 GitHub 所有路径
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button
+          id="cancel-whitelist-btn"
+          class="py-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200"
+        >
+          取消
+        </button>
+        <button
+          id="confirm-whitelist-btn"
+          class="py-2 px-4 text-sm font-medium text-white bg-primary hover:opacity-90 rounded-md cursor-pointer transition-opacity duration-200"
+          style="background-color: #0D9488;"
+        >
+          添加
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./popup.ts"></script>
+</body>
+</html>

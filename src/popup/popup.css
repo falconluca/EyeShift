@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Color button active state */
+.color-btn.active {
+  background-color: #0D9488;
+  color: white;
+  border-color: #0D9488;
+}
+
+/* Range slider styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-track {
+  background: #e5e7eb;
+  height: 8px;
+  border-radius: 4px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -2px;
+  background-color: #0D9488;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-track {
+  background: #e5e7eb;
+  height: 8px;
+  border-radius: 4px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  background-color: #0D9488;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+/* Preset item */
+.preset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.preset-item:hover {
+  border-color: #0D9488;
+  background-color: #f0fdfa;
+}
+
+.preset-item.active {
+  border-color: #0D9488;
+  background-color: #f0fdfa;
+}
+
+/* Whitelist item */
+.whitelist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  transition: all 200ms ease;
+}
+
+.whitelist-item.enabled {
+  background-color: #f0fdfa;
+}
+
+/* Status dot */
+.status-dot-enabled {
+  background-color: #0D9488 !important;
+}
+
+.status-dot-disabled {
+  background-color: #9ca3af !important;
+}
+
+.status-dot-whitelisted {
+  background-color: #F97316 !important;
+}
+
+/* Button base */
+button {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Select styling */
+select {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Input styling */
+input {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal {
+  animation: slideUp 200ms ease-out;
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1f2937;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  animation: slideUp 200ms ease-out;
+  z-index: 100;
+}
