@@ -58,7 +58,6 @@ class PopupApp {
       'add-whitelist-btn',
       'whitelist-list',
       'whitelist-empty',
-      'site-status',
       'add-preset-modal',
       'preset-name-input',
       'cancel-preset-btn',
@@ -215,9 +214,6 @@ class PopupApp {
 
     // 渲染白名单列表
     this.renderWhitelist();
-
-    // 更新网站状态
-    this.renderSiteStatus();
   }
 
   /**
@@ -372,26 +368,6 @@ class PopupApp {
 
       whitelistList.appendChild(item);
     });
-  }
-
-  /**
-   * 渲染网站状态
-   */
-  private renderSiteStatus(): void {
-    if (!this.state) return;
-
-    const siteStatus = this.elements['site-status'] as HTMLParagraphElement;
-
-    if (this.state.isWhitelisted) {
-      siteStatus.textContent = '当前网站在白名单中，护眼模式已禁用';
-      siteStatus.className = 'text-sm font-medium text-accent';
-    } else if (this.state.config.enabled) {
-      siteStatus.textContent = '护眼模式已启用';
-      siteStatus.className = 'text-sm font-medium text-primary';
-    } else {
-      siteStatus.textContent = '护眼模式已关闭';
-      siteStatus.className = 'text-sm font-medium text-gray-500';
-    }
   }
 
   /**
