@@ -543,7 +543,6 @@ class PopupApp {
       this.state.config = preset.config;
       this.state.currentPresetId = id;
       this.render();
-      this.showToast(`已应用预设: ${preset.name}`);
     } catch (error) {
       console.error('Failed to apply preset:', error);
       this.showToast('应用预设失败');
@@ -620,7 +619,6 @@ class PopupApp {
         await this.checkWhitelistStatus();
         this.render();
         this.hideAddWhitelistModal();
-        this.showToast('规则已添加');
       }
     } catch (error) {
       console.error('Failed to add whitelist rule:', error);
@@ -648,8 +646,6 @@ class PopupApp {
   private async deleteWhitelistRule(id: string): Promise<void> {
     if (!this.state) return;
 
-    if (!confirm('确定要删除这个规则吗？')) return;
-
     try {
       await chrome.runtime.sendMessage({
         type: MESSAGE_TYPES.DELETE_WHITELIST_RULE,
@@ -660,10 +656,8 @@ class PopupApp {
       // 重新检查当前网站的白名单状态
       await this.checkWhitelistStatus();
       this.render();
-      this.showToast('规则已删除');
     } catch (error) {
       console.error('Failed to delete whitelist rule:', error);
-      this.showToast('删除失败');
     }
   }
 
