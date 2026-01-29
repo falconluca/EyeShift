@@ -356,24 +356,15 @@ class PopupApp {
 
     whitelist.forEach(rule => {
       const item = document.createElement('div');
-      item.className = `whitelist-item ${rule.enabled ? 'enabled' : ''}`;
+      item.className = 'whitelist-item';
       item.innerHTML = `
         <div class="flex-1">
           <div class="font-medium text-sm">${rule.pattern}</div>
         </div>
-        <div class="flex items-center gap-2">
-          <button class="toggle-rule-btn text-xs ${rule.enabled ? 'text-primary' : 'text-gray-400'} hover:text-primary cursor-pointer transition-colors duration-200" data-id="${rule.id}">
-            ${rule.enabled ? '✓' : '○'}
-          </button>
-          <button class="delete-rule-btn text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200" data-id="${rule.id}">
-            ✕
-          </button>
-        </div>
+        <button class="delete-rule-btn text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200" data-id="${rule.id}">
+          ✕
+        </button>
       `;
-
-      // 切换规则启用状态
-      const toggleBtn = item.querySelector('.toggle-rule-btn') as HTMLButtonElement;
-      toggleBtn.addEventListener('click', () => this.toggleWhitelistRule(rule.id));
 
       // 删除规则
       const deleteBtn = item.querySelector('.delete-rule-btn') as HTMLButtonElement;
@@ -643,13 +634,15 @@ class PopupApp {
     try {
       const response = await chrome.runtime.sendMessage({
         type: MESSAGE_TYPES.ADD_WHITELIST_RULE,
-        rule: { pattern, enabled: true },
+        rule: { pattern },
       });
 
-      if (response.success && response.rule) {
-        if (!this.state) return;
-        this.state.whitelist.push(response.rule);
-        this.renderWhitelist();
+      if (response.success) {
+        // 从 storage 重新获取完整白名单列表，而不是使用返回的单个规则
+        await this.reloadWhitelist();
+        // 重新检查当前网站的白名单状态
+        await this.checkWhitelistStatus();
+        this.render();
         this.hideAddWhitelistModal();
         this.showToast('规则已添加');
       }
@@ -660,26 +653,16 @@ class PopupApp {
   }
 
   /**
-   * 切换白名单规则
+   * 从 storage 重新加载白名单
    */
-  private async toggleWhitelistRule(id: string): Promise<void> {
+  private async reloadWhitelist(): Promise<void> {
     if (!this.state) return;
 
-    const rule = this.state.whitelist.find(r => r.id === id);
-    if (!rule) return;
-
     try {
-      await chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.UPDATE_WHITELIST_RULE,
-        id,
-        rule: { enabled: !rule.enabled },
-      });
-
-      rule.enabled = !rule.enabled;
-      this.renderWhitelist();
+      const response = await chrome.runtime.sendMessage({ type: MESSAGE_TYPES.GET_WHITELIST });
+      this.state.whitelist = response.whitelist;
     } catch (error) {
-      console.error('Failed to toggle whitelist rule:', error);
-      this.showToast('更新失败');
+      console.error('Failed to reload whitelist:', error);
     }
   }
 
@@ -698,7 +681,9 @@ class PopupApp {
       });
 
       this.state.whitelist = this.state.whitelist.filter(r => r.id !== id);
-      this.renderWhitelist();
+      // 重新检查当前网站的白名单状态
+      await this.checkWhitelistStatus();
+      this.render();
       this.showToast('规则已删除');
     } catch (error) {
       console.error('Failed to delete whitelist rule:', error);

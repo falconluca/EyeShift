@@ -33,6 +33,7 @@ The content script is built as an IIFE (Immediately Invoked Function Expression)
 - The manifest does NOT specify `type: "module"` for content_scripts
 
 When modifying the build, ensure the content script build configuration keeps:
+
 ```js
 {
   output: {
@@ -82,6 +83,7 @@ All settings stored in `chrome.storage.local`:
 ### Overlay Implementation
 
 The overlay is a `<div>` with:
+
 - `id: "eyeshift-overlay"`
 - `pointer-events: none` (doesn't interfere with page interactions)
 - `z-index: 2147483647` (maximum)

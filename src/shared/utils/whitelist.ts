@@ -39,10 +39,6 @@ export function patternToRegex(pattern: string): RegExp {
  * 检查 URL 是否匹配单个白名单规则
  */
 export function matchRule(url: string, rule: WhitelistRule): boolean {
-  if (!rule.enabled) {
-    return false;
-  }
-
   try {
     const urlObj = new URL(url);
     const hostname = urlObj.hostname;

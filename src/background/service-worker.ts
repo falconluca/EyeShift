@@ -5,7 +5,7 @@ import type {
   Preset,
   WhitelistRule,
 } from '../shared/types';
-import { DEFAULT_OVERLAY_CONFIG, DEFAULT_PRESETS, STORAGE_KEYS, MESSAGE_TYPES } from '../shared/constants';
+import { DEFAULT_OVERLAY_CONFIG, STORAGE_KEYS, MESSAGE_TYPES } from '../shared/constants';
 import { checkWhitelist } from '../shared/utils/whitelist';
 import {
   getDefaultPresets,
@@ -13,7 +13,6 @@ import {
   updatePreset,
   deletePreset,
   setDefaultPreset,
-  getCurrentPreset,
   isDuplicateName,
 } from '../shared/utils/presets';
 import { Logger } from '../shared/utils/logger';
@@ -31,14 +30,17 @@ async function getStorage(): Promise<EyeShiftStorage> {
     STORAGE_KEYS.CURRENT_PRESET_ID,
   ]);
 
+  logger.log('Raw storage data:', result);
+
   const storage = {
-    config: result[STORAGE_KEYS.CONFIG] || DEFAULT_OVERLAY_CONFIG,
-    whitelist: result[STORAGE_KEYS.WHITELIST] || [],
-    presets: result[STORAGE_KEYS.PRESETS] || getDefaultPresets(),
-    currentPresetId: result[STORAGE_KEYS.CURRENT_PRESET_ID] || null,
+    config: result[STORAGE_KEYS.CONFIG] ?? DEFAULT_OVERLAY_CONFIG,
+    whitelist: result[STORAGE_KEYS.WHITELIST] ?? [],
+    presets: result[STORAGE_KEYS.PRESETS] ?? getDefaultPresets(),
+    currentPresetId: result[STORAGE_KEYS.CURRENT_PRESET_ID] ?? null,
   };
 
   logger.log('getStorage():', storage);
+  logger.log('Whitelist rules:', storage.whitelist);
   return storage;
 }
 
@@ -66,18 +68,32 @@ async function setStorage(storage: Partial<EyeShiftStorage>): Promise<void> {
 }
 
 /**
- * 通知所有标签页更新配置
+ * 通知所有标签页更新配置（考虑白名单）
  */
-async function notifyAllTabs(message: any): Promise<void> {
+async function notifyAllTabs(): Promise<void> {
   logger.group('notifyAllTabs()');
   const tabs = await chrome.tabs.query({});
   logger.log('Found tabs:', tabs.length);
 
+  const storage = await getStorage();
+
   for (const tab of tabs) {
     if (tab.id && tab.url) {
       try {
-        await chrome.tabs.sendMessage(tab.id, message);
-        logger.log(`✓ Notified tab ${tab.id} (${tab.url})`);
+        // 为每个标签页检查白名单，生成独立的配置
+        let tabConfig = { ...storage.config };
+
+        const matchResult = checkWhitelist(tab.url, storage.whitelist);
+        if (matchResult.matched) {
+          logger.log(`Tab ${tab.id} (${tab.url}) in whitelist, disabling overlay`);
+          tabConfig = { ...tabConfig, enabled: false };
+        }
+
+        await chrome.tabs.sendMessage(tab.id, {
+          type: 'UPDATE_CONFIG',
+          config: tabConfig,
+        });
+        logger.log(`✓ Notified tab ${tab.id} (${tab.url}), enabled = ${tabConfig.enabled}`);
       } catch (e) {
         // 标签页可能还未加载 content script
         logger.log(`✗ Failed to notify tab ${tab.id}:`, e);
@@ -134,7 +150,7 @@ async function handleUpdateConfig(config: OverlayConfig): Promise<{ success: boo
   const storage = await getStorage();
   storage.config = config;
   await setStorage({ config });
-  await notifyAllTabs({ type: 'UPDATE_CONFIG', config });
+  await notifyAllTabs();
 
   logger.groupEnd();
   return { success: true };
@@ -154,7 +170,7 @@ async function handleToggleOverlay(): Promise<{ success: boolean; enabled: boole
   logger.log('Now enabled:', storage.config.enabled);
 
   await setStorage({ config: storage.config });
-  await notifyAllTabs({ type: 'UPDATE_CONFIG', config: storage.config });
+  await notifyAllTabs();
 
   logger.groupEnd();
   return { success: true, enabled: storage.config.enabled };
@@ -277,6 +293,12 @@ async function handleSetDefaultPreset(id: string): Promise<{ success: boolean }>
 async function handleGetWhitelist(): Promise<{ whitelist: WhitelistRule[] }> {
   const storage = await getStorage();
   logger.log('handleGetWhitelist():', storage.whitelist.length, 'rules');
+  logger.log('Whitelist rules:', storage.whitelist);
+
+  // 直接从 chrome.storage.local 验证
+  const direct = await chrome.storage.local.get(STORAGE_KEYS.WHITELIST);
+  logger.log('Direct storage read:', direct);
+
   return { whitelist: storage.whitelist };
 }
 
@@ -284,33 +306,34 @@ async function handleGetWhitelist(): Promise<{ whitelist: WhitelistRule[] }> {
  * 处理添加白名单规则消息
  */
 async function handleAddWhitelistRule(rule: Omit<WhitelistRule, 'id'>): Promise<{ success: boolean; rule?: WhitelistRule }> {
-  logger.log('handleAddWhitelistRule():', rule);
+  logger.group('handleAddWhitelistRule()');
+  logger.log('Input rule:', rule);
 
   const storage = await getStorage();
+  logger.log('Current whitelist:', storage.whitelist);
 
   const newRule: WhitelistRule = {
     ...rule,
-    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
   };
 
   const newWhitelist = [...storage.whitelist, newRule];
-  await setStorage({ whitelist: newWhitelist });
+  logger.log('New whitelist:', newWhitelist);
 
+  // 直接使用 chrome.storage.local.set 保存
+  await chrome.storage.local.set({ [STORAGE_KEYS.WHITELIST]: newWhitelist });
+
+  // 验证保存是否成功 - 等待一下再读取
+  await new Promise(resolve => setTimeout(resolve, 50));
+  const verify = await chrome.storage.local.get(STORAGE_KEYS.WHITELIST);
+  logger.log('Verified storage:', verify);
+  logger.log('Verified whitelist length:', verify[STORAGE_KEYS.WHITELIST]?.length);
+
+  // 通知所有标签页（考虑白名单）
+  await notifyAllTabs();
+
+  logger.groupEnd();
   return { success: true, rule: newRule };
-}
-
-/**
- * 处理更新白名单规则消息
- */
-async function handleUpdateWhitelistRule(id: string, updates: Partial<WhitelistRule>): Promise<{ success: boolean }> {
-  logger.log('handleUpdateWhitelistRule():', id, updates);
-
-  const storage = await getStorage();
-  const newWhitelist = storage.whitelist.map(rule =>
-    rule.id === id ? { ...rule, ...updates } : rule
-  );
-  await setStorage({ whitelist: newWhitelist });
-  return { success: true };
 }
 
 /**
@@ -322,6 +345,10 @@ async function handleDeleteWhitelistRule(id: string): Promise<{ success: boolean
   const storage = await getStorage();
   const newWhitelist = storage.whitelist.filter(rule => rule.id !== id);
   await setStorage({ whitelist: newWhitelist });
+
+  // 通知所有标签页（考虑白名单）
+  await notifyAllTabs();
+
   return { success: true };
 }
 
@@ -336,7 +363,7 @@ async function handleMessage(message: BackgroundMessage, sender: chrome.runtime.
   let result;
   switch (message.type) {
     case MESSAGE_TYPES.GET_CONFIG:
-      result = await handleGetConfig();
+      result = await handleGetConfig(message.url);
       break;
 
     case MESSAGE_TYPES.UPDATE_CONFIG:
@@ -379,16 +406,12 @@ async function handleMessage(message: BackgroundMessage, sender: chrome.runtime.
       result = await handleAddWhitelistRule(message.rule);
       break;
 
-    case MESSAGE_TYPES.UPDATE_WHITELIST_RULE:
-      result = await handleUpdateWhitelistRule(message.id, message.rule);
-      break;
-
     case MESSAGE_TYPES.DELETE_WHITELIST_RULE:
       result = await handleDeleteWhitelistRule(message.id);
       break;
 
     default:
-      logger.error('Unknown message type:', message.type);
+      logger.error('Unknown message type:', (message as any).type);
       result = { success: false, error: 'Unknown message type' };
   }
 
@@ -402,6 +425,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   logger.group('=== Extension Installed ===');
 
   const storage = await getStorage();
+  logger.log('Current storage:', storage);
 
   // 如果没有预设，初始化默认预设
   if (!storage.presets || storage.presets.length === 0) {
@@ -415,7 +439,21 @@ chrome.runtime.onInstalled.addListener(async () => {
     await setStorage({ config: DEFAULT_OVERLAY_CONFIG });
   }
 
-  logger.log('Extension initialized with config:', storage.config);
+  // 确保白名单存在（可能是 undefined）
+  if (!storage.whitelist) {
+    logger.log('Initializing empty whitelist');
+    await setStorage({ whitelist: [] });
+  }
+
+  // 验证所有数据
+  const verify = await chrome.storage.local.get([
+    STORAGE_KEYS.CONFIG,
+    STORAGE_KEYS.WHITELIST,
+    STORAGE_KEYS.PRESETS,
+    STORAGE_KEYS.CURRENT_PRESET_ID,
+  ]);
+  logger.log('Final storage state:', verify);
+
   logger.groupEnd();
 });
 

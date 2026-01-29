@@ -43,8 +43,6 @@ export interface WhitelistRule {
   id: string;
   /** 规则表达式（支持通配符 *） */
   pattern: string;
-  /** 是否启用 */
-  enabled: boolean;
 }
 
 /**
@@ -95,5 +93,4 @@ export type BackgroundMessage =
   | { type: 'SET_DEFAULT_PRESET'; id: string }
   | { type: 'GET_WHITELIST' }
   | { type: 'ADD_WHITELIST_RULE'; rule: Omit<WhitelistRule, 'id'> }
-  | { type: 'UPDATE_WHITELIST_RULE'; id: string; rule: Partial<WhitelistRule> }
   | { type: 'DELETE_WHITELIST_RULE'; id: string };
