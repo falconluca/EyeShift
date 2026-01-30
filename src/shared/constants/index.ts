@@ -5,7 +5,15 @@ export const DEFAULT_OVERLAY_CONFIG = {
   enabled: false,
   color: 'warm' as const,
   opacity: 30,
+  animation: 'expand' as const,
+  animationDuration: 1000,
 };
+
+/**
+ * 预设限制常量
+ */
+export const MAX_PRESETS = 7;
+export const MAX_PRESET_NAME_LENGTH = 10;
 
 /**
  * 默认预设列表
@@ -19,6 +27,8 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'warm' as const,
       opacity: 30,
+      animation: 'expand' as const,
+      animationDuration: 1000,
     },
   },
   {
@@ -29,6 +39,8 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'gray' as const,
       opacity: 25,
+      animation: 'expand' as const,
+      animationDuration: 1000,
     },
   },
   {
@@ -39,6 +51,8 @@ export const DEFAULT_PRESETS = [
       enabled: true,
       color: 'sepia' as const,
       opacity: 35,
+      animation: 'expand' as const,
+      animationDuration: 1000,
     },
   },
 ];
@@ -106,3 +120,15 @@ export const DEBUG = true;
  * 调试日志前缀
  */
 export const DEBUG_PREFIX = '[EyeShift]';
+
+/**
+ * 动画类型映射
+ */
+export const ANIMATION_TYPES = {
+  expand: { name: '扩散收缩', description: '从中心扩散/收缩' },
+  fade: { name: '淡入淡出', description: '简单的透明度变化' },
+  'slide-vertical': { name: '上下滑动', description: '从上到下/从下到上' },
+  'slide-horizontal': { name: '左右滑动', description: '从左到右/从右到左' },
+  'rotate-scale': { name: '旋转缩放', description: '旋转+缩放组合效果' },
+  ripple: { name: '波纹扩散', description: '从中心波纹式扩散' },
+} as const;

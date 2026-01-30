@@ -69,7 +69,7 @@ body {
   transform: scale(1.04);
 }
 
-/* Color button - smooth hover with scale */
+/* Color button - smooth hover with scale (deprecated, using color-circle) */
 .color-btn {
   position: relative;
   z-index: 1;
@@ -120,6 +120,15 @@ body {
 .color-btn.active[data-color="sepia"] {
   border-color: #E5C4A8;
   color: #B8956E;
+}
+
+/* Color circle - compact circular buttons */
+.color-circle {
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.color-circle:active {
+  transform: scale(1.05);
 }
 
 /* Range slider - enhanced with smooth hover */
@@ -182,7 +191,23 @@ body {
   background: linear-gradient(to right, #EEF2FF, #C7D2FE);
 }
 
-/* Preset item - enhanced hover with smooth lift */
+/* Preset capsule - compact horizontal pills */
+.preset-capsule {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  white-space: nowrap;
+}
+
+.preset-capsule:hover {
+  transform: scale(1.05);
+}
+
+.preset-capsule:active {
+  transform: scale(1.02);
+}
+
+/* Preset item - enhanced hover with smooth lift (deprecated, using capsule style) */
 .preset-item {
   display: flex;
   align-items: center;
@@ -244,28 +269,29 @@ body {
   transform: scale(1);
 }
 
-/* Whitelist item - enhanced hover */
+/* Whitelist item - compact style */
 .whitelist-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px;
+  margin: 2px 1px 0px 1px;
+  padding: 0.6rem 0.75rem;
   background: white/70;
   backdrop-filter: blur(8px);
   border: 2px solid #FFF7ED;
-  border-radius: 16px;
-  transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 10px;
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .whitelist-item:hover {
   border-color: #FED7AA;
   background: white/90;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.16);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.12);
 }
 
 .whitelist-item:active {
-  transform: translateY(-1px) scale(1.005);
+  transform: translateY(0);
 }
 
 .whitelist-item.enabled {
@@ -275,7 +301,7 @@ body {
 
 .whitelist-item .delete-btn {
   opacity: 0;
-  transition: all 350ms ease;
+  transition: all 250ms ease;
   transform: scale(0.9);
 }
 
@@ -317,28 +343,28 @@ body {
   }
 }
 
-/* Delete button - smooth scale */
+/* Delete button - compact size */
 .delete-btn {
   background: #FEE2E2;
   border: none;
-  border-radius: 10px;
-  width: 28px;
-  height: 28px;
+  border-radius: 8px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
   color: #DC2626;
 }
 
 .delete-btn:hover {
   background: #FECACA;
-  transform: scale(1.25);
+  transform: scale(1.08);
 }
 
 .delete-btn:active {
-  transform: scale(1.05);
+  transform: scale(1);
 }
 
 .delete-btn svg {
@@ -397,26 +423,26 @@ select, input {
   animation: fadeIn 200ms ease-out;
 }
 
-/* Toast notification - cute style */
+/* Toast notification - cute style, positioned at top */
 .toast {
   position: fixed;
-  bottom: 20px;
+  top: 20px;
   left: 50%;
-  transform: translateX(-50%) translateY(20px);
+  transform: translateX(-50%) translateY(-20px);
   background: linear-gradient(135deg, #1E1B4B, #312E81);
   color: white;
-  padding: 14px 24px;
+  padding: 12px 20px;
   border-radius: 16px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 10px 40px rgba(30, 27, 75, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 30px rgba(30, 27, 75, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.15);
   animation: toastIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   z-index: 100;
 }
 
 @keyframes toastIn {
   from {
-    transform: translateX(-50%) translateY(20px) scale(0.95);
+    transform: translateX(-50%) translateY(-20px) scale(0.95);
     opacity: 0;
   }
   to {
@@ -497,18 +523,13 @@ button:disabled {
 
 /* Add to preset/whitelist buttons - smooth hover */
 #add-preset-btn,
-#add-whitelist-btn,
-#save-preset-btn {
+#add-whitelist-btn {
   transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #add-preset-btn:hover,
 #add-whitelist-btn:hover {
   transform: scale(1.08);
-}
-
-#save-preset-btn:hover {
-  transform: translateY(-2px);
 }
 
 #add-preset-btn:active,
@@ -534,15 +555,110 @@ button:disabled {
   transform: translateY(0);
 }
 
-/* Info button */
-#hint-btn {
+/* Language selector button */
+#language-btn {
   transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-#hint-btn:hover {
+#language-btn:hover {
   transform: scale(1.1) rotate(5deg);
 }
 
-#hint-btn:active {
+#language-btn:active {
   transform: scale(1) rotate(0deg);
+}
+
+/* Language dropdown */
+#language-dropdown {
+  animation: scaleIn 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: top right;
+  min-width: 120px;
+}
+
+.lang-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.lang-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.lang-option:hover::before {
+  opacity: 1;
+}
+
+/* Animation Type - Card Grid */
+.animation-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  background: white/70;
+  backdrop-filter: blur(8px);
+  border: 2px solid #EEF2FF;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.animation-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), transparent);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.animation-option:hover {
+  border-color: #C7D2FE;
+  background: white/90;
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+}
+
+.animation-option:hover::before {
+  opacity: 1;
+}
+
+.animation-option:active {
+  transform: translateY(0) scale(1);
+}
+
+.animation-option.active {
+  border-color: #4F46E5;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(129, 140, 248, 0.06));
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+}
+
+.animation-option span {
+  font-size: 10px;
+  font-weight: 500;
+  color: #4B5563;
+  transition: color 150ms ease;
+}
+
+.animation-option:hover span,
+.animation-option.active span {
+  color: #4F46E5;
+}
+
+.animation-option svg {
+  color: #9CA3AF;
+  transition: color 150ms ease;
+}
+
+.animation-option:hover svg,
+.animation-option.active svg {
+  color: #4F46E5;
 }

@@ -1,14 +1,8 @@
-import type { OverlayConfig } from '../shared/types';
+import type { OverlayConfig, AnimationType } from '../shared/types';
 import { COLOR_MAP, OVERLAY_ELEMENT_ID } from '../shared/constants';
 import { Logger } from '../shared/utils/logger';
 
 const logger = new Logger('Content');
-
-// 动画配置常量
-const ANIMATION = {
-  DURATION: 1000, // 动画时长（毫秒）
-  EASING: 'cubic-bezier(0.34, 1.56, 0.64, 1)', // 弹性缓动函数
-} as const;
 
 /**
  * 蒙版管理器
@@ -56,7 +50,7 @@ class OverlayManager {
       height: '100vh',
       'pointer-events': 'none',
       'z-index': '2147483647',
-      'will-change': 'opacity, transform',
+      'will-change': 'opacity, transform, clip-path',
       'transform-origin': 'center center',
     };
 
@@ -77,14 +71,10 @@ class OverlayManager {
    * 将十六进制颜色转换为 RGB 值
    */
   private hexToRgb(hex: string): string {
-    // 移除 # 号
     const cleanHex = hex.replace('#', '');
-
-    // 解析 RGB
     const r = parseInt(cleanHex.substring(0, 2), 16);
     const g = parseInt(cleanHex.substring(2, 4), 16);
     const b = parseInt(cleanHex.substring(4, 6), 16);
-
     return `${r}, ${g}, ${b}`;
   }
 
@@ -105,7 +95,7 @@ class OverlayManager {
     this.overlay.style.mixBlendMode = 'multiply';
 
     if (animate) {
-      this.applyWithAnimation(config.enabled, targetOpacity);
+      this.applyWithAnimation(config, targetOpacity);
     } else {
       this.applyWithoutAnimation(targetOpacity);
     }
@@ -114,13 +104,45 @@ class OverlayManager {
   /**
    * 应用动画效果
    */
-  private applyWithAnimation(enabled: boolean, targetOpacity: number): void {
-    const { DURATION, EASING } = ANIMATION;
+  private applyWithAnimation(config: OverlayConfig, targetOpacity: number): void {
+    const duration = config.animationDuration;
+    const easing = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
-    this.overlay!.style.transition = `transform ${DURATION}ms ${EASING}, opacity ${DURATION}ms ease-in-out`;
+    // 重置所有变换属性
+    this.overlay!.style.transform = 'none';
+    this.overlay!.style.clipPath = 'none';
+
+    switch (config.animation) {
+      case 'expand':
+        this.applyExpandAnimation(config.enabled, targetOpacity, duration, easing);
+        break;
+      case 'fade':
+        this.applyFadeAnimation(config.enabled, targetOpacity, duration);
+        break;
+      case 'slide-vertical':
+        this.applySlideVerticalAnimation(config.enabled, targetOpacity, duration, easing);
+        break;
+      case 'slide-horizontal':
+        this.applySlideHorizontalAnimation(config.enabled, targetOpacity, duration, easing);
+        break;
+      case 'rotate-scale':
+        this.applyRotateScaleAnimation(config.enabled, targetOpacity, duration, easing);
+        break;
+      case 'ripple':
+        this.applyRippleAnimation(config.enabled, targetOpacity, duration, easing);
+        break;
+      default:
+        this.applyExpandAnimation(config.enabled, targetOpacity, duration, easing);
+    }
+  }
+
+  /**
+   * 扩散收缩动画
+   */
+  private applyExpandAnimation(enabled: boolean, targetOpacity: number, duration: number, easing: string): void {
+    this.overlay!.style.transition = `transform ${duration}ms ${easing}, opacity ${duration}ms ease-in-out`;
 
     if (enabled) {
-      // 启用时：从中心扩散
       this.overlay!.style.transform = 'scale(0)';
       this.overlay!.style.opacity = '0';
 
@@ -133,7 +155,6 @@ class OverlayManager {
         });
       });
     } else {
-      // 禁用时：收缩到中心
       this.overlay!.style.transform = 'scale(1)';
       this.overlay!.style.opacity = targetOpacity.toString();
 
@@ -149,11 +170,175 @@ class OverlayManager {
   }
 
   /**
+   * 淡入淡出动画
+   */
+  private applyFadeAnimation(enabled: boolean, targetOpacity: number, duration: number): void {
+    this.overlay!.style.transition = `opacity ${duration}ms ease-in-out`;
+    this.overlay!.style.transform = 'scale(1)';
+
+    if (enabled) {
+      this.overlay!.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.opacity = targetOpacity.toString();
+          }
+        });
+      });
+    } else {
+      this.overlay!.style.opacity = targetOpacity.toString();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.opacity = '0';
+          }
+        });
+      });
+    }
+  }
+
+  /**
+   * 上下滑动动画
+   */
+  private applySlideVerticalAnimation(enabled: boolean, targetOpacity: number, duration: number, easing: string): void {
+    this.overlay!.style.transition = `transform ${duration}ms ${easing}, opacity ${duration}ms ease-in-out`;
+
+    if (enabled) {
+      this.overlay!.style.transform = 'translateY(-100%)';
+      this.overlay!.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'translateY(0)';
+            this.overlay.style.opacity = targetOpacity.toString();
+          }
+        });
+      });
+    } else {
+      this.overlay!.style.transform = 'translateY(0)';
+      this.overlay!.style.opacity = targetOpacity.toString();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'translateY(100%)';
+            this.overlay.style.opacity = '0';
+          }
+        });
+      });
+    }
+  }
+
+  /**
+   * 左右滑动动画
+   */
+  private applySlideHorizontalAnimation(enabled: boolean, targetOpacity: number, duration: number, easing: string): void {
+    this.overlay!.style.transition = `transform ${duration}ms ${easing}, opacity ${duration}ms ease-in-out`;
+
+    if (enabled) {
+      this.overlay!.style.transform = 'translateX(-100%)';
+      this.overlay!.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'translateX(0)';
+            this.overlay.style.opacity = targetOpacity.toString();
+          }
+        });
+      });
+    } else {
+      this.overlay!.style.transform = 'translateX(0)';
+      this.overlay!.style.opacity = targetOpacity.toString();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'translateX(100%)';
+            this.overlay.style.opacity = '0';
+          }
+        });
+      });
+    }
+  }
+
+  /**
+   * 旋转缩放动画
+   */
+  private applyRotateScaleAnimation(enabled: boolean, targetOpacity: number, duration: number, easing: string): void {
+    this.overlay!.style.transition = `transform ${duration}ms ${easing}, opacity ${duration}ms ease-in-out`;
+
+    if (enabled) {
+      this.overlay!.style.transform = 'scale(0) rotate(-180deg)';
+      this.overlay!.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'scale(1) rotate(0deg)';
+            this.overlay.style.opacity = targetOpacity.toString();
+          }
+        });
+      });
+    } else {
+      this.overlay!.style.transform = 'scale(1) rotate(0deg)';
+      this.overlay!.style.opacity = targetOpacity.toString();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.transform = 'scale(0) rotate(180deg)';
+            this.overlay.style.opacity = '0';
+          }
+        });
+      });
+    }
+  }
+
+  /**
+   * 波纹扩散动画
+   */
+  private applyRippleAnimation(enabled: boolean, targetOpacity: number, duration: number, easing: string): void {
+    this.overlay!.style.transition = `clip-path ${duration}ms ${easing}, opacity ${duration}ms ease-in-out`;
+    this.overlay!.style.transform = 'scale(1)';
+
+    if (enabled) {
+      this.overlay!.style.clipPath = 'circle(0% at 50% 50%)';
+      this.overlay!.style.opacity = '0';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.clipPath = 'circle(150% at 50% 50%)';
+            this.overlay.style.opacity = targetOpacity.toString();
+          }
+        });
+      });
+    } else {
+      this.overlay!.style.clipPath = 'circle(150% at 50% 50%)';
+      this.overlay!.style.opacity = targetOpacity.toString();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.overlay) {
+            this.overlay.style.clipPath = 'circle(0% at 50% 50%)';
+            this.overlay.style.opacity = '0';
+          }
+        });
+      });
+    }
+  }
+
+  /**
    * 无动画直接应用
    */
   private applyWithoutAnimation(targetOpacity: number): void {
     this.overlay!.style.transition = 'none';
     this.overlay!.style.transform = 'scale(1)';
+    this.overlay!.style.clipPath = 'none';
     this.overlay!.style.opacity = targetOpacity.toString();
   }
 

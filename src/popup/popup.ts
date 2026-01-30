@@ -1,5 +1,6 @@
 import type { OverlayConfig, Preset, WhitelistRule } from "../shared/types";
-import { COLOR_MAP, MESSAGE_TYPES } from "../shared/constants";
+import { MESSAGE_TYPES, MAX_PRESETS, MAX_PRESET_NAME_LENGTH } from "../shared/constants";
+import { i18n, t, setLanguage, type Language } from "../shared/i18n";
 
 /**
  * Popup 应用状态
@@ -19,6 +20,7 @@ interface AppState {
 class PopupApp {
   private state: AppState | null = null;
   private elements: Record<string, HTMLElement> = {};
+  private confirmCallback: (() => void) | null = null;
 
   /**
    * 初始化应用
@@ -30,11 +32,20 @@ class PopupApp {
     // 绑定事件
     this.bindEvents();
 
+    // 显示版本号
+    this.displayVersion();
+
     // 加载初始状态
     await this.loadState();
 
     // 检查当前网站白名单状态
     await this.checkWhitelistStatus();
+
+    // 更新语言显示
+    this.updateLanguageDisplay();
+
+    // 更新所有 UI 文本
+    this.updateAllUIText();
 
     // 渲染 UI
     this.render();
@@ -51,7 +62,9 @@ class PopupApp {
       "status-text",
       "opacity-slider",
       "opacity-value",
-      "save-preset-btn",
+      "animation-type",
+      "animation-duration-slider",
+      "animation-duration-value",
       "add-preset-btn",
       "presets-list",
       "add-whitelist-btn",
@@ -65,6 +78,15 @@ class PopupApp {
       "whitelist-pattern-input",
       "cancel-whitelist-btn",
       "confirm-whitelist-btn",
+      "confirm-dialog",
+      "confirm-title",
+      "confirm-message",
+      "confirm-cancel-btn",
+      "confirm-ok-btn",
+      "app-version",
+      "language-btn",
+      "language-dropdown",
+      "current-lang-text",
     ];
 
     ids.forEach((id) => {
@@ -95,6 +117,29 @@ class PopupApp {
    * 绑定事件
    */
   private bindEvents(): void {
+    // 语言选择器
+    this.elements["language-btn"]?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.toggleLanguageDropdown();
+    });
+
+    // 点击外部关闭语言下拉菜单
+    document.addEventListener("click", () => {
+      this.hideLanguageDropdown();
+    });
+
+    // 语言选项
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const lang = (btn as HTMLElement).getAttribute("data-lang") as Language;
+        if (lang) {
+          this.changeLanguage(lang);
+          this.hideLanguageDropdown();
+        }
+      });
+    });
+
     // 切换按钮
     this.elements["toggle-button"]?.addEventListener("click", () =>
       this.handleToggle()
@@ -106,8 +151,38 @@ class PopupApp {
       this.updateOpacity(parseInt(value));
     });
 
-    // 颜色按钮
-    document.querySelectorAll(".color-btn").forEach((btn) => {
+    // 动画类型选择器 - 卡片网格
+    const hiddenInput = this.elements["animation-type"] as HTMLInputElement;
+
+    // 卡片选项点击
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.getAttribute("data-value");
+
+        if (value) {
+          // 更新隐藏 input 的值
+          hiddenInput.value = value;
+
+          // 更新选中状态样式
+          document.querySelectorAll(".animation-option").forEach((b) => {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+
+          // 触发动画更新
+          this.updateAnimation(value as any);
+        }
+      });
+    });
+
+    // 动画时长滑块
+    this.elements["animation-duration-slider"]?.addEventListener("input", (e) => {
+      const value = (e.target as HTMLInputElement).value;
+      this.updateAnimationDuration(parseInt(value));
+    });
+
+    // 颜色圆形按钮
+    document.querySelectorAll(".color-circle").forEach((btn) => {
       btn.addEventListener("click", () => {
         const color = btn.getAttribute("data-color");
         if (color) {
@@ -120,14 +195,14 @@ class PopupApp {
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.getAttribute("data-tab");
-        if (tab) {
+        if (tab === "general" || tab === "advanced" || tab === "whitelist") {
           this.switchTab(tab);
         }
       });
     });
 
-    // 保存预设
-    this.elements["save-preset-btn"]?.addEventListener("click", () =>
+    // 新建预设 - 同时作为"保存为预设"功能
+    this.elements["add-preset-btn"]?.addEventListener("click", () =>
       this.showAddPresetModal()
     );
 
@@ -155,6 +230,14 @@ class PopupApp {
     );
     this.elements["confirm-whitelist-btn"]?.addEventListener("click", () =>
       this.handleAddWhitelistRule()
+    );
+
+    // 自定义确认对话框
+    this.elements["confirm-cancel-btn"]?.addEventListener("click", () =>
+      this.hideConfirmDialog()
+    );
+    this.elements["confirm-ok-btn"]?.addEventListener("click", () =>
+      this.handleConfirmOk()
     );
   }
 
@@ -249,20 +332,20 @@ class PopupApp {
 
     if (isWhitelisted) {
       statusDot.classList.add("status-dot-whitelisted");
-      statusText.textContent = "白名单中";
-      toggleButton.textContent = "当前网站在白名单中";
+      statusText.textContent = t("status.whitelisted");
+      toggleButton.textContent = t("toggleButton.whitelisted");
       toggleButton.disabled = true;
       toggleButton.style.opacity = "0.5";
     } else if (config.enabled) {
       statusDot.classList.add("status-dot-enabled");
-      statusText.textContent = "已开启";
-      toggleButton.textContent = "关闭护眼模式";
+      statusText.textContent = t("status.enabled");
+      toggleButton.textContent = t("toggleButton.disable");
       toggleButton.disabled = false;
       toggleButton.style.opacity = "1";
     } else {
       statusDot.classList.add("status-dot-disabled");
-      statusText.textContent = "已关闭";
-      toggleButton.textContent = "开启护眼模式";
+      statusText.textContent = t("status.disabled");
+      toggleButton.textContent = t("toggleButton.enable");
       toggleButton.disabled = false;
       toggleButton.style.opacity = "1";
     }
@@ -282,15 +365,37 @@ class PopupApp {
     opacitySlider.value = config.opacity.toString();
     opacityValue.textContent = config.opacity.toString();
 
-    // 更新颜色按钮
-    document.querySelectorAll(".color-btn").forEach((btn) => {
+    // 更新颜色圆形按钮
+    document.querySelectorAll(".color-circle").forEach((btn) => {
       const color = btn.getAttribute("data-color");
       if (color === config.color) {
+        (btn as HTMLElement).classList.add("border-gray-600", "ring-2", "ring-offset-2", "ring-primary/50");
+        (btn as HTMLElement).classList.remove("border-transparent");
+      } else {
+        (btn as HTMLElement).classList.remove("border-gray-600", "ring-2", "ring-offset-2", "ring-primary/50");
+        (btn as HTMLElement).classList.add("border-transparent");
+      }
+    });
+
+    // 更新动画类型选择器 - 卡片网格
+    const hiddenInput = this.elements["animation-type"] as HTMLInputElement;
+    hiddenInput.value = config.animation;
+
+    // 更新选中状态样式
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      const value = btn.getAttribute("data-value");
+      if (value === config.animation) {
         btn.classList.add("active");
       } else {
         btn.classList.remove("active");
       }
     });
+
+    // 更新动画时长滑块
+    const animationDurationSlider = this.elements["animation-duration-slider"] as HTMLInputElement;
+    const animationDurationValue = this.elements["animation-duration-value"] as HTMLSpanElement;
+    animationDurationSlider.value = config.animationDuration.toString();
+    animationDurationValue.textContent = (config.animationDuration / 1000).toFixed(1) + "s";
   }
 
   /**
@@ -301,6 +406,7 @@ class PopupApp {
 
     const { presets, currentPresetId } = this.state;
     const presetsList = this.elements["presets-list"] as HTMLDivElement;
+    const addPresetBtn = this.elements["add-preset-btn"] as HTMLButtonElement;
 
     presetsList.innerHTML = "";
 
@@ -308,51 +414,56 @@ class PopupApp {
       const isActive =
         preset.id === currentPresetId || (preset.isDefault && !currentPresetId);
 
-      const item = document.createElement("div");
-      item.className = `preset-item ${isActive ? "active" : ""}`;
+      const item = document.createElement("button");
+      item.className = `preset-capsule group relative px-2 py-1 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ${
+        isActive
+          ? "bg-primary-500 text-white shadow-sm"
+          : "bg-white border border-gray-200 text-text-primary hover:border-primary/50 hover:bg-primary-50"
+      }`;
+
+      const colorDot = preset.config.color === "warm"
+        ? "bg-overlay-warm"
+        : preset.config.color === "gray"
+        ? "bg-overlay-gray"
+        : "bg-overlay-sepia";
+
+      // 对于默认预设，使用 i18n 翻译名称
+      const displayName = preset.id.startsWith("default-")
+        ? t(`general.defaultPresets.${preset.id}` as any)
+        : preset.name;
+
       item.innerHTML = `
-        <div class="flex-1">
-          <div class="font-medium text-sm">${preset.name}</div>
-          <div class="text-xs text-gray-500">
-            ${
-              COLOR_MAP[preset.config.color]?.description || preset.config.color
-            } • ${preset.config.opacity}%
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          ${
-            preset.isDefault
-              ? '<span class="text-xs text-gray-500">默认</span>'
-              : ""
-          }
-          <button class="delete-preset-btn text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200" data-id="${
-            preset.id
-          }">
-            ✕
-          </button>
-        </div>
+        <span class="flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full ${colorDot}"></span>
+          <span class="leading-tight">${displayName}</span>
+          ${!preset.isDefault ? `<span class="delete-preset-icon opacity-0 group-hover:opacity-100 ml-0.5 text-[10px] hover:text-red-500 transition-opacity duration-200" data-id="${preset.id}">✕</span>` : ""}
+        </span>
       `;
 
       // 点击应用预设
       item.addEventListener("click", (e) => {
-        if (
-          !(e.target as HTMLElement).classList.contains("delete-preset-btn")
-        ) {
+        const deleteIcon = (e.target as HTMLElement).closest(".delete-preset-icon");
+        if (deleteIcon) {
+          e.stopPropagation();
+          this.deletePreset(preset.id);
+        } else {
           this.applyPreset(preset.id);
         }
       });
 
-      // 删除预设
-      const deleteBtn = item.querySelector(
-        ".delete-preset-btn"
-      ) as HTMLButtonElement;
-      deleteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.deletePreset(preset.id);
-      });
-
       presetsList.appendChild(item);
     });
+
+    // 根据预设数量启用/禁用新建按钮
+    if (presets.length >= MAX_PRESETS) {
+      addPresetBtn.disabled = true;
+      addPresetBtn.classList.add("opacity-50", "cursor-not-allowed");
+      addPresetBtn.title = `已达到预设上限（${MAX_PRESETS}个）`;
+    } else {
+      addPresetBtn.disabled = false;
+      addPresetBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      addPresetBtn.title = "新建预设";
+    }
   }
 
   /**
@@ -381,16 +492,18 @@ class PopupApp {
       item.className = "whitelist-item";
       item.innerHTML = `
         <div class="flex-1">
-          <div class="font-medium text-sm">${rule.pattern}</div>
+          <div class="font-medium text-xs text-text-primary">${rule.pattern}</div>
         </div>
-        <button class="delete-rule-btn text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200" data-id="${rule.id}">
-          ✕
+        <button class="delete-btn bg-red-50 hover:bg-red-100 text-red-500 border-none rounded-lg cursor-pointer transition-all duration-200" data-id="${rule.id}">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       `;
 
       // 删除规则
       const deleteBtn = item.querySelector(
-        ".delete-rule-btn"
+        ".delete-btn"
       ) as HTMLButtonElement;
       deleteBtn.addEventListener("click", () =>
         this.deleteWhitelistRule(rule.id)
@@ -415,11 +528,11 @@ class PopupApp {
         this.render();
       } else {
         // 可能是 content script 未加载，提示用户刷新
-        this.showToast("请刷新当前网页后重试");
+        this.showToast(t("toast.refreshRequired"));
       }
     } catch (error) {
       console.error("Failed to toggle overlay:", error);
-      this.showToast("请刷新当前网页后重试");
+      this.showToast(t("toast.refreshRequired"));
     }
   }
 
@@ -448,6 +561,29 @@ class PopupApp {
   }
 
   /**
+   * 更新动画类型
+   */
+  private async updateAnimation(animation: any): Promise<void> {
+    if (!this.state) return;
+
+    this.state.config.animation = animation;
+    await this.updateConfig();
+  }
+
+  /**
+   * 更新动画时长
+   */
+  private async updateAnimationDuration(duration: number): Promise<void> {
+    if (!this.state) return;
+
+    this.state.config.animationDuration = duration;
+    (this.elements["animation-duration-value"] as HTMLSpanElement).textContent =
+      (duration / 1000).toFixed(1) + "s";
+
+    await this.updateConfig();
+  }
+
+  /**
    * 更新配置
    */
   private async updateConfig(): Promise<void> {
@@ -460,23 +596,23 @@ class PopupApp {
       });
     } catch (error) {
       console.error("Failed to update config:", error);
-      this.showToast("更新失败");
+      this.showToast(t("toast.updateFailed"));
     }
   }
 
   /**
    * 切换标签
    */
-  private switchTab(tab: string): void {
+  private switchTab(tab: "general" | "advanced" | "whitelist"): void {
     // 更新标签按钮状态
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const isActive = btn.getAttribute("data-tab") === tab;
       if (isActive) {
-        btn.classList.add("text-primary", "border-primary");
-        btn.classList.remove("text-gray-500", "border-transparent");
+        btn.classList.add("text-primary", "bg-white", "shadow-sm", "font-semibold");
+        btn.classList.remove("text-text-muted", "font-medium");
       } else {
-        btn.classList.remove("text-primary", "border-primary");
-        btn.classList.add("text-gray-500", "border-transparent");
+        btn.classList.remove("text-primary", "bg-white", "shadow-sm", "font-semibold");
+        btn.classList.add("text-text-muted", "font-medium");
       }
     });
 
@@ -495,6 +631,12 @@ class PopupApp {
    * 显示添加预设模态框
    */
   private showAddPresetModal(): void {
+    // 检查预设数量是否已达到上限
+    if (this.state && this.state.presets.length >= MAX_PRESETS) {
+      this.showToast(t("general.maxPresetsReached", { max: MAX_PRESETS }));
+      return;
+    }
+
     const modal = this.elements["add-preset-modal"] as HTMLDivElement;
     const input = this.elements["preset-name-input"] as HTMLInputElement;
     input.value = "";
@@ -519,7 +661,13 @@ class PopupApp {
     const name = input.value.trim();
 
     if (!name) {
-      this.showToast("请输入预设名称");
+      this.showToast(t("toast.enterPresetName"));
+      return;
+    }
+
+    // 限制预设名称长度
+    if (name.length > MAX_PRESET_NAME_LENGTH) {
+      this.showToast(t("toast.presetNameTooLong", { max: MAX_PRESET_NAME_LENGTH }));
       return;
     }
 
@@ -538,13 +686,13 @@ class PopupApp {
         this.state.currentPresetId = response.preset?.id || null;
         this.renderPresets();
         this.hideAddPresetModal();
-        this.showToast("预设已保存");
+        this.showToast(t("general.presetSaved"));
       } else if (response.error) {
         this.showToast(response.error);
       }
     } catch (error) {
       console.error("Failed to add preset:", error);
-      this.showToast("保存失败");
+      this.showToast(t("toast.saveFailed"));
     }
   }
 
@@ -568,7 +716,7 @@ class PopupApp {
       this.render();
     } catch (error) {
       console.error("Failed to apply preset:", error);
-      this.showToast("应用预设失败");
+      this.showToast(t("general.applyPresetFailed"));
     }
   }
 
@@ -578,25 +726,43 @@ class PopupApp {
   private async deletePreset(id: string): Promise<void> {
     if (!this.state) return;
 
-    if (!confirm("确定要删除这个预设吗？")) return;
-
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.DELETE_PRESET,
-        id,
-      });
-
-      if (response.success) {
-        this.state.presets = this.state.presets.filter((p) => p.id !== id);
-        this.renderPresets();
-        this.showToast("预设已删除");
-      } else if (response.error) {
-        this.showToast(response.error);
-      }
-    } catch (error) {
-      console.error("Failed to delete preset:", error);
-      this.showToast("删除失败");
+    // 检查是否是默认预设
+    const preset = this.state.presets.find((p) => p.id === id);
+    if (preset?.isDefault) {
+      this.showToast(t("general.defaultPresetCannotDelete"));
+      return;
     }
+
+    // 捕获当前状态用于回调
+    const currentState = this.state;
+
+    // 使用自定义确认对话框
+    this.showConfirmDialog(
+      t("dialog.deletePresetTitle"),
+      t("dialog.deletePresetMessage"),
+      async () => {
+        try {
+          const response = await chrome.runtime.sendMessage({
+            type: MESSAGE_TYPES.DELETE_PRESET,
+            id,
+          });
+
+          if (response.success) {
+            currentState.presets = currentState.presets.filter((p) => p.id !== id);
+            if (this.state) {
+              this.state.presets = currentState.presets;
+            }
+            this.renderPresets();
+            this.showToast(t("general.presetDeleted"));
+          } else if (response.error) {
+            this.showToast(response.error);
+          }
+        } catch (error) {
+          console.error("Failed to delete preset:", error);
+          this.showToast(t("general.addFailed")); // Using generic addFailed
+        }
+      }
+    );
   }
 
   /**
@@ -620,6 +786,41 @@ class PopupApp {
   }
 
   /**
+   * 显示自定义确认对话框
+   */
+  private showConfirmDialog(title: string, message: string, onConfirm: () => void): void {
+    const dialog = this.elements["confirm-dialog"] as HTMLDivElement;
+    const titleEl = this.elements["confirm-title"] as HTMLElement;
+    const messageEl = this.elements["confirm-message"] as HTMLElement;
+
+    titleEl.textContent = title;
+    messageEl.textContent = message;
+    this.confirmCallback = onConfirm;
+
+    dialog.classList.remove("hidden");
+  }
+
+  /**
+   * 隐藏自定义确认对话框
+   */
+  private hideConfirmDialog(): void {
+    const dialog = this.elements["confirm-dialog"] as HTMLDivElement;
+    dialog.classList.add("hidden");
+    this.confirmCallback = null;
+  }
+
+  /**
+   * 处理确认对话框的确认按钮点击
+   */
+  private handleConfirmOk(): void {
+    if (this.confirmCallback) {
+      this.confirmCallback();
+      this.confirmCallback = null;
+    }
+    this.hideConfirmDialog();
+  }
+
+  /**
    * 处理添加白名单规则
    */
   private async handleAddWhitelistRule(): Promise<void> {
@@ -627,7 +828,7 @@ class PopupApp {
     const pattern = input.value.trim();
 
     if (!pattern) {
-      this.showToast("请输入规则");
+      this.showToast(t("toast.enterRule"));
       return;
     }
 
@@ -647,7 +848,7 @@ class PopupApp {
       }
     } catch (error) {
       console.error("Failed to add whitelist rule:", error);
-      this.showToast("添加失败");
+      this.showToast(t("whitelist.addFailed"));
     }
   }
 
@@ -673,18 +874,48 @@ class PopupApp {
   private async deleteWhitelistRule(id: string): Promise<void> {
     if (!this.state) return;
 
-    try {
-      await chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.DELETE_WHITELIST_RULE,
-        id,
-      });
+    // 捕获当前状态用于回调
+    const currentState = this.state;
 
-      this.state.whitelist = this.state.whitelist.filter((r) => r.id !== id);
-      // 重新检查当前网站的白名单状态
-      await this.checkWhitelistStatus();
-      this.render();
-    } catch (error) {
-      console.error("Failed to delete whitelist rule:", error);
+    // 使用自定义确认对话框
+    this.showConfirmDialog(
+      t("dialog.deleteRuleTitle"),
+      t("dialog.deleteRuleMessage"),
+      async () => {
+        try {
+          const response = await chrome.runtime.sendMessage({
+            type: MESSAGE_TYPES.DELETE_WHITELIST_RULE,
+            id,
+          });
+
+          if (response.success) {
+            currentState.whitelist = currentState.whitelist.filter((r) => r.id !== id);
+            if (this.state) {
+              this.state.whitelist = currentState.whitelist;
+            }
+            // 重新检查当前网站的白名单状态
+            await this.checkWhitelistStatus();
+            this.render();
+            this.showToast(t("whitelist.ruleDeleted"));
+          } else if (response.error) {
+            this.showToast(response.error);
+          }
+        } catch (error) {
+          console.error("Failed to delete whitelist rule:", error);
+          this.showToast(t("whitelist.deleteFailed"));
+        }
+      }
+    );
+  }
+
+  /**
+   * 显示版本号
+   */
+  private displayVersion(): void {
+    const versionEl = this.elements["app-version"] as HTMLElement;
+    if (versionEl) {
+      const manifest = chrome.runtime.getManifest();
+      versionEl.textContent = `v${manifest.version}`;
     }
   }
 
@@ -700,6 +931,121 @@ class PopupApp {
     setTimeout(() => {
       toast.remove();
     }, 2000);
+  }
+
+  /**
+   * 切换语言下拉菜单
+   */
+  private toggleLanguageDropdown(): void {
+    const dropdown = this.elements["language-dropdown"] as HTMLDivElement;
+    if (dropdown) {
+      dropdown.classList.toggle("hidden");
+    }
+  }
+
+  /**
+   * 隐藏语言下拉菜单
+   */
+  private hideLanguageDropdown(): void {
+    const dropdown = this.elements["language-dropdown"] as HTMLDivElement;
+    if (dropdown) {
+      dropdown.classList.add("hidden");
+    }
+  }
+
+  /**
+   * 更改语言
+   */
+  private changeLanguage(language: Language): void {
+    setLanguage(language);
+    this.updateLanguageDisplay();
+    this.updateAllUIText();
+    this.render();
+  }
+
+  /**
+   * 更新语言显示
+   */
+  private updateLanguageDisplay(): void {
+    const currentLangText = this.elements["current-lang-text"] as HTMLSpanElement;
+    const lang = i18n.getLanguage();
+    if (currentLangText) {
+      const langMap: Record<Language, string> = {
+        "zh-CN": "中",
+        "en": "EN",
+        "ja": "日",
+      };
+      currentLangText.textContent = langMap[lang];
+    }
+
+    // 更新语言选项的选中状态
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      const btnLang = btn.getAttribute("data-lang");
+      if (btnLang === lang) {
+        btn.classList.add("bg-primary-50", "text-primary");
+      } else {
+        btn.classList.remove("bg-primary-50", "text-primary");
+      }
+    });
+  }
+
+  /**
+   * 更新所有 UI 文本
+   */
+  private updateAllUIText(): void {
+    // 更新标签页
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      const tab = btn.getAttribute("data-tab");
+      if (tab === "general") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.general");
+      } else if (tab === "advanced") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.advanced");
+      } else if (tab === "whitelist") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.whitelist");
+      }
+    });
+
+    // 更新通用设置标签 - 使用 data-i18n 属性
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) {
+        if (el.tagName === "INPUT") {
+          (el as HTMLInputElement).placeholder = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      }
+    });
+
+    // 更新动画类型选项文本
+    const animationOptions: Record<string, string> = {
+      "expand": "advanced.animations.expand",
+      "fade": "advanced.animations.fade",
+      "slide-vertical": "advanced.animations.slide-vertical",
+      "slide-horizontal": "advanced.animations.slide-horizontal",
+      "rotate-scale": "advanced.animations.rotate-scale",
+      "ripple": "advanced.animations.ripple",
+    };
+
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      const value = btn.getAttribute("data-value");
+      if (value && animationOptions[value]) {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t(animationOptions[value]);
+      }
+    });
+
+    // 更新白名单通配符说明（需要保留 HTML 标签）
+    const wildcardDesc = document.querySelector("#add-whitelist-modal p.text-xs.text-accent-600");
+    if (wildcardDesc && wildcardDesc !== null) {
+      wildcardDesc.innerHTML = t("whitelist.wildcardDescription", {
+        code1: '<code class="bg-white/60 px-1.5 py-0.5 rounded font-mono">*.google.com</code>',
+        code2: '<code class="bg-white/60 px-1.5 py-0.5 rounded font-mono">github.com/*</code>',
+      });
+    }
   }
 }
 

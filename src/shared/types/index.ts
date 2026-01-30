@@ -4,6 +4,17 @@
 export type OverlayColor = 'warm' | 'gray' | 'sepia' | 'custom';
 
 /**
+ * 动画类型
+ */
+export type AnimationType =
+  | 'expand' // 扩散收缩（从中心）
+  | 'fade' // 淡入淡出
+  | 'slide-vertical' // 上下滑动
+  | 'slide-horizontal' // 左右滑动
+  | 'rotate-scale' // 旋转缩放
+  | 'ripple'; // 波纹扩散
+
+/**
  * 单个预设配置
  */
 export interface Preset {
@@ -29,6 +40,10 @@ export interface OverlayConfig {
   customColor?: string;
   /** 透明度 (0-100) */
   opacity: number;
+  /** 动画类型 */
+  animation: AnimationType;
+  /** 动画时长（毫秒，500-2000） */
+  animationDuration: number;
 }
 
 /**
