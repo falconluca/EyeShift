@@ -44,6 +44,12 @@ export const zhCN = {
     presetDeleted: "预设已删除",
     defaultPresetCannotDelete: "默认预设不可删除",
     applyPresetFailed: "应用预设失败",
+    // 默认预设名称
+    defaultPresets: {
+      "default-warm": "暖色模式",
+      "default-gray": "灰色模式",
+      "default-sepia": "复古模式",
+    },
   },
 
   // 高级设置
@@ -112,6 +118,103 @@ export const zhCN = {
       "ja": "日本語",
     },
   },
-} as const;
+};
 
-export type Translations = typeof zhCN;
+// 翻译类型定义（不使用 const 类型，允许不同语言有不同的字符串值）
+export interface Translations {
+  status: {
+    enabled: string;
+    disabled: string;
+    whitelisted: string;
+  };
+  toggleButton: {
+    enable: string;
+    disable: string;
+    whitelisted: string;
+  };
+  tabs: {
+    general: string;
+    advanced: string;
+    whitelist: string;
+  };
+  general: {
+    color: string;
+    colors: {
+      warm: string;
+      gray: string;
+      sepia: string;
+    };
+    opacity: string;
+    presets: string;
+    addPreset: string;
+    addPresetTitle: string;
+    presetNamePlaceholder: string;
+    presetNameHint: string;
+    save: string;
+    cancel: string;
+    maxPresetsReached: string;
+    presetSaved: string;
+    presetDeleted: string;
+    defaultPresetCannotDelete: string;
+    applyPresetFailed: string;
+    defaultPresets: {
+      "default-warm": string;
+      "default-gray": string;
+      "default-sepia": string;
+    };
+  };
+  advanced: {
+    animationType: string;
+    animations: {
+      expand: string;
+      fade: string;
+      "slide-vertical": string;
+      "slide-horizontal": string;
+      "rotate-scale": string;
+      ripple: string;
+    };
+    animationDuration: string;
+  };
+  whitelist: {
+    title: string;
+    addRule: string;
+    addRuleTitle: string;
+    patternPlaceholder: string;
+    wildcardHint: string;
+    wildcardDescription: string;
+    add: string;
+    emptyState: string;
+    emptyStateHint: string;
+    ruleAdded: string;
+    ruleDeleted: string;
+    addFailed: string;
+    deleteFailed: string;
+  };
+  dialog: {
+    confirmTitle: string;
+    confirmMessage: string;
+    deletePresetTitle: string;
+    deletePresetMessage: string;
+    deleteRuleTitle: string;
+    deleteRuleMessage: string;
+    confirm: string;
+    cancel: string;
+  };
+  toast: {
+    refreshRequired: string;
+    updateFailed: string;
+    enterPresetName: string;
+    presetNameTooLong: string;
+    enterRule: string;
+    saveFailed: string;
+  };
+  version: string;
+  language: {
+    select: string;
+    options: {
+      "zh-CN": string;
+      "en": string;
+      "ja": string;
+    };
+  };
+}

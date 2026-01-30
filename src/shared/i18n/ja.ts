@@ -46,6 +46,12 @@ export const ja: Translations = {
     presetDeleted: "プリセットを削除しました",
     defaultPresetCannotDelete: "デフォルトプリセットは削除できません",
     applyPresetFailed: "プリセットの適用に失敗しました",
+    // デフォルトプリセット名
+    defaultPresets: {
+      "default-warm": "ウォームモード",
+      "default-gray": "グレーモード",
+      "default-sepia": "セピアモード",
+    },
   },
 
   // 詳細設定

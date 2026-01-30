@@ -427,10 +427,15 @@ class PopupApp {
         ? "bg-overlay-gray"
         : "bg-overlay-sepia";
 
+      // 对于默认预设，使用 i18n 翻译名称
+      const displayName = preset.id.startsWith("default-")
+        ? t(`general.defaultPresets.${preset.id}` as any)
+        : preset.name;
+
       item.innerHTML = `
         <span class="flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full ${colorDot}"></span>
-          <span class="leading-tight">${preset.name}</span>
+          <span class="leading-tight">${displayName}</span>
           ${!preset.isDefault ? `<span class="delete-preset-icon opacity-0 group-hover:opacity-100 ml-0.5 text-[10px] hover:text-red-500 transition-opacity duration-200" data-id="${preset.id}">✕</span>` : ""}
         </span>
       `;

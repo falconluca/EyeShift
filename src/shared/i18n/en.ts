@@ -46,6 +46,12 @@ export const en: Translations = {
     presetDeleted: "Preset deleted",
     defaultPresetCannotDelete: "Default preset cannot be deleted",
     applyPresetFailed: "Failed to apply preset",
+    // Default preset names
+    defaultPresets: {
+      "default-warm": "Warm Mode",
+      "default-gray": "Gray Mode",
+      "default-sepia": "Sepia Mode",
+    },
   },
 
   // Advanced settings
