@@ -1,5 +1,5 @@
 import type { OverlayConfig, Preset, WhitelistRule } from "../shared/types";
-import { COLOR_MAP, MESSAGE_TYPES, ANIMATION_TYPES } from "../shared/constants";
+import { MESSAGE_TYPES } from "../shared/constants";
 
 /**
  * Popup 应用状态
@@ -121,8 +121,8 @@ class PopupApp {
       this.updateAnimationDuration(parseInt(value));
     });
 
-    // 颜色按钮
-    document.querySelectorAll(".color-btn").forEach((btn) => {
+    // 颜色圆形按钮
+    document.querySelectorAll(".color-circle").forEach((btn) => {
       btn.addEventListener("click", () => {
         const color = btn.getAttribute("data-color");
         if (color) {
@@ -135,7 +135,7 @@ class PopupApp {
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.getAttribute("data-tab");
-        if (tab) {
+        if (tab === "general" || tab === "advanced" || tab === "whitelist") {
           this.switchTab(tab);
         }
       });
@@ -297,13 +297,15 @@ class PopupApp {
     opacitySlider.value = config.opacity.toString();
     opacityValue.textContent = config.opacity.toString();
 
-    // 更新颜色按钮
-    document.querySelectorAll(".color-btn").forEach((btn) => {
+    // 更新颜色圆形按钮
+    document.querySelectorAll(".color-circle").forEach((btn) => {
       const color = btn.getAttribute("data-color");
       if (color === config.color) {
-        btn.classList.add("active");
+        (btn as HTMLElement).classList.add("border-gray-600", "ring-2", "ring-offset-2", "ring-primary/50");
+        (btn as HTMLElement).classList.remove("border-transparent");
       } else {
-        btn.classList.remove("active");
+        (btn as HTMLElement).classList.remove("border-gray-600", "ring-2", "ring-offset-2", "ring-primary/50");
+        (btn as HTMLElement).classList.add("border-transparent");
       }
     });
 
@@ -333,47 +335,36 @@ class PopupApp {
       const isActive =
         preset.id === currentPresetId || (preset.isDefault && !currentPresetId);
 
-      const item = document.createElement("div");
-      item.className = `preset-item ${isActive ? "active" : ""}`;
+      const item = document.createElement("button");
+      item.className = `preset-capsule group relative px-2 py-1 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ${
+        isActive
+          ? "bg-primary-500 text-white shadow-sm"
+          : "bg-white border border-gray-200 text-text-primary hover:border-primary/50 hover:bg-primary-50"
+      }`;
+
+      const colorDot = preset.config.color === "warm"
+        ? "bg-overlay-warm"
+        : preset.config.color === "gray"
+        ? "bg-overlay-gray"
+        : "bg-overlay-sepia";
+
       item.innerHTML = `
-        <div class="flex-1">
-          <div class="font-medium text-sm">${preset.name}</div>
-          <div class="text-xs text-gray-500">
-            ${
-              COLOR_MAP[preset.config.color]?.description || preset.config.color
-            } • ${preset.config.opacity}%
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          ${
-            preset.isDefault
-              ? '<span class="text-xs text-gray-500">默认</span>'
-              : ""
-          }
-          <button class="delete-preset-btn text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200" data-id="${
-            preset.id
-          }">
-            ✕
-          </button>
-        </div>
+        <span class="flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full ${colorDot}"></span>
+          <span class="leading-tight">${preset.name}</span>
+          ${!preset.isDefault ? `<span class="delete-preset-icon opacity-0 group-hover:opacity-100 ml-0.5 text-[10px] hover:text-red-500 transition-opacity duration-200" data-id="${preset.id}">✕</span>` : ""}
+        </span>
       `;
 
       // 点击应用预设
       item.addEventListener("click", (e) => {
-        if (
-          !(e.target as HTMLElement).classList.contains("delete-preset-btn")
-        ) {
+        const deleteIcon = (e.target as HTMLElement).closest(".delete-preset-icon");
+        if (deleteIcon) {
+          e.stopPropagation();
+          this.deletePreset(preset.id);
+        } else {
           this.applyPreset(preset.id);
         }
-      });
-
-      // 删除预设
-      const deleteBtn = item.querySelector(
-        ".delete-preset-btn"
-      ) as HTMLButtonElement;
-      deleteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.deletePreset(preset.id);
       });
 
       presetsList.appendChild(item);
@@ -515,16 +506,16 @@ class PopupApp {
   /**
    * 切换标签
    */
-  private switchTab(tab: string): void {
+  private switchTab(tab: "general" | "advanced" | "whitelist"): void {
     // 更新标签按钮状态
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const isActive = btn.getAttribute("data-tab") === tab;
       if (isActive) {
-        btn.classList.add("text-primary", "border-primary");
-        btn.classList.remove("text-gray-500", "border-transparent");
+        btn.classList.add("text-primary", "bg-white", "shadow-sm", "font-semibold");
+        btn.classList.remove("text-text-muted", "font-medium");
       } else {
-        btn.classList.remove("text-primary", "border-primary");
-        btn.classList.add("text-gray-500", "border-transparent");
+        btn.classList.remove("text-primary", "bg-white", "shadow-sm", "font-semibold");
+        btn.classList.add("text-text-muted", "font-medium");
       }
     });
 

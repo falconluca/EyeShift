@@ -69,7 +69,7 @@ body {
   transform: scale(1.04);
 }
 
-/* Color button - smooth hover with scale */
+/* Color button - smooth hover with scale (deprecated, using color-circle) */
 .color-btn {
   position: relative;
   z-index: 1;
@@ -120,6 +120,15 @@ body {
 .color-btn.active[data-color="sepia"] {
   border-color: #E5C4A8;
   color: #B8956E;
+}
+
+/* Color circle - compact circular buttons */
+.color-circle {
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.color-circle:active {
+  transform: scale(1.05);
 }
 
 /* Range slider - enhanced with smooth hover */
@@ -182,7 +191,23 @@ body {
   background: linear-gradient(to right, #EEF2FF, #C7D2FE);
 }
 
-/* Preset item - enhanced hover with smooth lift */
+/* Preset capsule - compact horizontal pills */
+.preset-capsule {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  white-space: nowrap;
+}
+
+.preset-capsule:hover {
+  transform: scale(1.05);
+}
+
+.preset-capsule:active {
+  transform: scale(1.02);
+}
+
+/* Preset item - enhanced hover with smooth lift (deprecated, using capsule style) */
 .preset-item {
   display: flex;
   align-items: center;
