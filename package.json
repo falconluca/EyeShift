@@ -1,19 +1,24 @@
 {
   "name": "eyeshift",
   "version": "1.0.0",
-  "description": "护眼模式浏览器插件，灵感来自 macOS Night Shift",
+  "description": "护眼模式浏览器插件",
   "type": "module",
   "scripts": {
     "dev": "node build.js --watch",
     "build": "node build.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.254",
+    "@vitest/ui": "^4.0.18",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.32",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.3.3",
-    "vite": "^5.0.10"
+    "vite": "^5.0.10",
+    "vitest": "^4.0.18"
   }
 }
