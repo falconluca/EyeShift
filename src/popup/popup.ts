@@ -1,5 +1,5 @@
 import type { OverlayConfig, Preset, WhitelistRule } from "../shared/types";
-import { MESSAGE_TYPES } from "../shared/constants";
+import { MESSAGE_TYPES, MAX_PRESETS, MAX_PRESET_NAME_LENGTH } from "../shared/constants";
 
 /**
  * Popup 应用状态
@@ -327,6 +327,7 @@ class PopupApp {
 
     const { presets, currentPresetId } = this.state;
     const presetsList = this.elements["presets-list"] as HTMLDivElement;
+    const addPresetBtn = this.elements["add-preset-btn"] as HTMLButtonElement;
 
     presetsList.innerHTML = "";
 
@@ -368,6 +369,17 @@ class PopupApp {
 
       presetsList.appendChild(item);
     });
+
+    // 根据预设数量启用/禁用新建按钮
+    if (presets.length >= MAX_PRESETS) {
+      addPresetBtn.disabled = true;
+      addPresetBtn.classList.add("opacity-50", "cursor-not-allowed");
+      addPresetBtn.title = `已达到预设上限（${MAX_PRESETS}个）`;
+    } else {
+      addPresetBtn.disabled = false;
+      addPresetBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      addPresetBtn.title = "新建预设";
+    }
   }
 
   /**
@@ -533,6 +545,12 @@ class PopupApp {
    * 显示添加预设模态框
    */
   private showAddPresetModal(): void {
+    // 检查预设数量是否已达到上限
+    if (this.state && this.state.presets.length >= MAX_PRESETS) {
+      this.showToast(`最多支持${MAX_PRESETS}个预设`);
+      return;
+    }
+
     const modal = this.elements["add-preset-modal"] as HTMLDivElement;
     const input = this.elements["preset-name-input"] as HTMLInputElement;
     input.value = "";
@@ -558,6 +576,12 @@ class PopupApp {
 
     if (!name) {
       this.showToast("请输入预设名称");
+      return;
+    }
+
+    // 限制预设名称长度
+    if (name.length > MAX_PRESET_NAME_LENGTH) {
+      this.showToast(`预设名称最多${MAX_PRESET_NAME_LENGTH}个字符`);
       return;
     }
 
@@ -615,6 +639,13 @@ class PopupApp {
    */
   private async deletePreset(id: string): Promise<void> {
     if (!this.state) return;
+
+    // 检查是否是默认预设
+    const preset = this.state.presets.find((p) => p.id === id);
+    if (preset?.isDefault) {
+      this.showToast("默认预设不可删除");
+      return;
+    }
 
     if (!confirm("确定要删除这个预设吗？")) return;
 

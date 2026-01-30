@@ -10,6 +10,12 @@ export const DEFAULT_OVERLAY_CONFIG = {
 };
 
 /**
+ * 预设限制常量
+ */
+export const MAX_PRESETS = 7;
+export const MAX_PRESET_NAME_LENGTH = 10;
+
+/**
  * 默认预设列表
  */
 export const DEFAULT_PRESETS = [

@@ -5,7 +5,7 @@ import type {
   Preset,
   WhitelistRule,
 } from '../shared/types';
-import { DEFAULT_OVERLAY_CONFIG, STORAGE_KEYS, MESSAGE_TYPES } from '../shared/constants';
+import { DEFAULT_OVERLAY_CONFIG, STORAGE_KEYS, MESSAGE_TYPES, MAX_PRESETS, MAX_PRESET_NAME_LENGTH } from '../shared/constants';
 import { checkWhitelist } from '../shared/utils/whitelist';
 import {
   getDefaultPresets,
@@ -203,7 +203,17 @@ async function handleAddPreset(preset: Omit<Preset, 'id'>): Promise<{ success: b
 
   const storage = await getStorage();
 
-  // 验证名称
+  // 验证预设数量
+  if (storage.presets.length >= MAX_PRESETS) {
+    return { success: false, error: `最多支持${MAX_PRESETS}个预设` };
+  }
+
+  // 验证名称长度
+  if (preset.name.length > MAX_PRESET_NAME_LENGTH) {
+    return { success: false, error: `预设名称最多${MAX_PRESET_NAME_LENGTH}个字符` };
+  }
+
+  // 验证名称重复
   if (isDuplicateName(storage.presets, preset.name)) {
     return { success: false, error: '预设名称已存在' };
   }
