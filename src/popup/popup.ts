@@ -19,6 +19,7 @@ interface AppState {
 class PopupApp {
   private state: AppState | null = null;
   private elements: Record<string, HTMLElement> = {};
+  private confirmCallback: (() => void) | null = null;
 
   /**
    * 初始化应用
@@ -67,6 +68,11 @@ class PopupApp {
       "whitelist-pattern-input",
       "cancel-whitelist-btn",
       "confirm-whitelist-btn",
+      "confirm-dialog",
+      "confirm-title",
+      "confirm-message",
+      "confirm-cancel-btn",
+      "confirm-ok-btn",
     ];
 
     ids.forEach((id) => {
@@ -169,6 +175,14 @@ class PopupApp {
     );
     this.elements["confirm-whitelist-btn"]?.addEventListener("click", () =>
       this.handleAddWhitelistRule()
+    );
+
+    // 自定义确认对话框
+    this.elements["confirm-cancel-btn"]?.addEventListener("click", () =>
+      this.hideConfirmDialog()
+    );
+    this.elements["confirm-ok-btn"]?.addEventListener("click", () =>
+      this.handleConfirmOk()
     );
   }
 
@@ -647,25 +661,34 @@ class PopupApp {
       return;
     }
 
-    if (!confirm("确定要删除这个预设吗？")) return;
+    // 捕获当前状态用于回调
+    const currentState = this.state;
 
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.DELETE_PRESET,
-        id,
-      });
+    // 使用自定义确认对话框
+    this.showConfirmDialog(
+      "删除预设",
+      "确定要删除这个预设吗？",
+      async () => {
+        try {
+          const response = await chrome.runtime.sendMessage({
+            type: MESSAGE_TYPES.DELETE_PRESET,
+            id,
+          });
 
-      if (response.success) {
-        this.state.presets = this.state.presets.filter((p) => p.id !== id);
-        this.renderPresets();
-        this.showToast("预设已删除");
-      } else if (response.error) {
-        this.showToast(response.error);
+          if (response.success) {
+            currentState.presets = currentState.presets.filter((p) => p.id !== id);
+            this.state.presets = currentState.presets;
+            this.renderPresets();
+            this.showToast("预设已删除");
+          } else if (response.error) {
+            this.showToast(response.error);
+          }
+        } catch (error) {
+          console.error("Failed to delete preset:", error);
+          this.showToast("删除失败");
+        }
       }
-    } catch (error) {
-      console.error("Failed to delete preset:", error);
-      this.showToast("删除失败");
-    }
+    );
   }
 
   /**
@@ -686,6 +709,41 @@ class PopupApp {
   private hideAddWhitelistModal(): void {
     const modal = this.elements["add-whitelist-modal"] as HTMLDivElement;
     modal.classList.add("hidden");
+  }
+
+  /**
+   * 显示自定义确认对话框
+   */
+  private showConfirmDialog(title: string, message: string, onConfirm: () => void): void {
+    const dialog = this.elements["confirm-dialog"] as HTMLDivElement;
+    const titleEl = this.elements["confirm-title"] as HTMLElement;
+    const messageEl = this.elements["confirm-message"] as HTMLElement;
+
+    titleEl.textContent = title;
+    messageEl.textContent = message;
+    this.confirmCallback = onConfirm;
+
+    dialog.classList.remove("hidden");
+  }
+
+  /**
+   * 隐藏自定义确认对话框
+   */
+  private hideConfirmDialog(): void {
+    const dialog = this.elements["confirm-dialog"] as HTMLDivElement;
+    dialog.classList.add("hidden");
+    this.confirmCallback = null;
+  }
+
+  /**
+   * 处理确认对话框的确认按钮点击
+   */
+  private handleConfirmOk(): void {
+    if (this.confirmCallback) {
+      this.confirmCallback();
+      this.confirmCallback = null;
+    }
+    this.hideConfirmDialog();
   }
 
   /**
