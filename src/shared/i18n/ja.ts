@@ -76,7 +76,7 @@ export const ja: Translations = {
     patternPlaceholder: "*.example.com",
     wildcardHint: "ワイルドカードの使い方",
     wildcardDescription:
-      '{code1} — すべてのサブドメインに一致<br>{code2} — すべてのパスに一致',
+      '{code1} — すべてのサブドメイン＆パスに一致<br>{code2} — すべてのパスに一致（マルチレベル）<br>** — / を含む任意の文字に一致<br>? — 単一文字に一致',
     add: "追加",
     emptyState: "ホワイトリストがありません",
     emptyStateHint: "上のボタンをクリックしてルールを追加",

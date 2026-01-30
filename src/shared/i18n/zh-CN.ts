@@ -74,7 +74,7 @@ export const zhCN = {
     patternPlaceholder: "*.example.com",
     wildcardHint: "通配符说明",
     wildcardDescription:
-      '{code1} — 匹配所有子域名<br>{code2} — 匹配所有路径',
+      '{code1} — 匹配所有子域名及其路径<br>{code2} — 匹配所有路径（多层）<br>** — 匹配任意字符包括 /<br>? — 匹配单个字符',
     add: "添加",
     emptyState: "暂无白名单规则",
     emptyStateHint: "点击上方按钮添加规则",

@@ -76,7 +76,7 @@ export const en: Translations = {
     patternPlaceholder: "*.example.com",
     wildcardHint: "Wildcard Help",
     wildcardDescription:
-      '{code1} — Match all subdomains<br>{code2} — Match all paths',
+      '{code1} — Match all subdomains & paths<br>{code2} — Match all paths (multi-level)<br>** — Match any chars including /<br>? — Match single char',
     add: "Add",
     emptyState: "No whitelist rules",
     emptyStateHint: "Click the button above to add a rule",

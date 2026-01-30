@@ -92,6 +92,19 @@ describe('whitelist', () => {
       // 因为协议被移除，http 和 https 都会匹配
       expect(matchRule('http://www.google.com/', rule)).toBe(true);
     });
+
+    it('*.google.com 应匹配 URL 编码后的路径参数', () => {
+      const rule: WhitelistRule = { id: '1', pattern: '*.google.com' };
+      // URL 编码的中文参数
+      expect(matchRule('https://www.google.com/search?q=%E4%B8%89%E9%80%9A%E4%B8%80%E8%BE%BE&oq=%E4%B8%89', rule)).toBe(true);
+      // URL 编码的特殊字符
+      expect(matchRule('https://www.google.com/search?q=test%20%26%20hello', rule)).toBe(true);
+    });
+
+    it('*.zhihu.com/* 应匹配带 URL 编码参数的路径', () => {
+      const rule: WhitelistRule = { id: '1', pattern: '*.zhihu.com/*' };
+      expect(matchRule('https://www.zhihu.com/question?id=%E9%97%AE%E9%A2%98', rule)).toBe(true);
+    });
   });
 
   describe('checkWhitelist', () => {
