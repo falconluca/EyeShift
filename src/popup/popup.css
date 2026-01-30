@@ -571,11 +571,11 @@ button:disabled {
 /* Animation Type - Card Grid */
 .animation-option {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.5rem 0.4rem;
+  padding: 0.5rem 0.6rem;
   background: white/70;
   backdrop-filter: blur(8px);
   border: 2px solid #EEF2FF;
