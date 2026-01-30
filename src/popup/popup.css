@@ -269,28 +269,28 @@ body {
   transform: scale(1);
 }
 
-/* Whitelist item - enhanced hover */
+/* Whitelist item - compact style */
 .whitelist-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px;
+  padding: 0.6rem 0.75rem;
   background: white/70;
   backdrop-filter: blur(8px);
   border: 2px solid #FFF7ED;
-  border-radius: 16px;
-  transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 10px;
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .whitelist-item:hover {
   border-color: #FED7AA;
   background: white/90;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.16);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.12);
 }
 
 .whitelist-item:active {
-  transform: translateY(-1px) scale(1.005);
+  transform: translateY(0);
 }
 
 .whitelist-item.enabled {
@@ -300,7 +300,7 @@ body {
 
 .whitelist-item .delete-btn {
   opacity: 0;
-  transition: all 350ms ease;
+  transition: all 250ms ease;
   transform: scale(0.9);
 }
 
@@ -342,28 +342,28 @@ body {
   }
 }
 
-/* Delete button - smooth scale */
+/* Delete button - compact size */
 .delete-btn {
   background: #FEE2E2;
   border: none;
-  border-radius: 10px;
-  width: 28px;
-  height: 28px;
+  border-radius: 8px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
   color: #DC2626;
 }
 
 .delete-btn:hover {
   background: #FECACA;
-  transform: scale(1.25);
+  transform: scale(1.08);
 }
 
 .delete-btn:active {
-  transform: scale(1.05);
+  transform: scale(1);
 }
 
 .delete-btn svg {
