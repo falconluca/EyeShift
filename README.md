@@ -1,6 +1,6 @@
 # EyeShift
 
-> Chrome 护眼模式插件，灵感来自 macOS Night Shift
+> Chrome 护眼模式插件
 
 通过在网页上覆盖半透明的护眼蒙版，减少屏幕亮度与刺激感，缓解长时间浏览带来的眼睛疲劳。
 

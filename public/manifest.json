@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "EyeShift",
   "version": "1.0.0",
-  "description": "护眼模式浏览器插件，灵感来自 macOS Night Shift。开启后，所有网页会被覆盖一层半透明的灰色/暖色蒙版，减少眼睛疲劳。",
+  "description": "护眼模式浏览器插件。开启后，所有网页会被覆盖一层半透明的灰色/暖色蒙版，减少眼睛疲劳。",
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "EyeShift",
@@ -29,12 +29,6 @@
       "all_frames": false
     }
   ],
-  "permissions": [
-    "storage",
-    "tabs",
-    "activeTab"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ]
+  "permissions": ["storage", "tabs", "activeTab"],
+  "host_permissions": ["<all_urls>"]
 }
