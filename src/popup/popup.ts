@@ -54,7 +54,6 @@ class PopupApp {
       "animation-type",
       "animation-duration-slider",
       "animation-duration-value",
-      "save-preset-btn",
       "add-preset-btn",
       "presets-list",
       "add-whitelist-btn",
@@ -141,8 +140,8 @@ class PopupApp {
       });
     });
 
-    // 保存预设
-    this.elements["save-preset-btn"]?.addEventListener("click", () =>
+    // 新建预设 - 同时作为"保存为预设"功能
+    this.elements["add-preset-btn"]?.addEventListener("click", () =>
       this.showAddPresetModal()
     );
 
