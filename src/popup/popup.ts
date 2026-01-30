@@ -3,6 +3,20 @@ import { MESSAGE_TYPES, MAX_PRESETS, MAX_PRESET_NAME_LENGTH } from "../shared/co
 import { i18n, t, setLanguage, type Language } from "../shared/i18n";
 
 /**
+ * 比较两个 OverlayConfig 是否完全相等
+ */
+function configsEqual(a: OverlayConfig, b: OverlayConfig): boolean {
+  return (
+    a.enabled === b.enabled &&
+    a.color === b.color &&
+    a.customColor === b.customColor &&
+    a.opacity === b.opacity &&
+    a.animation === b.animation &&
+    a.animationDuration === b.animationDuration
+  );
+}
+
+/**
  * Popup 应用状态
  */
 interface AppState {
@@ -404,15 +418,18 @@ class PopupApp {
   private renderPresets(): void {
     if (!this.state) return;
 
-    const { presets, currentPresetId } = this.state;
+    const { presets, config } = this.state;
     const presetsList = this.elements["presets-list"] as HTMLDivElement;
     const addPresetBtn = this.elements["add-preset-btn"] as HTMLButtonElement;
 
     presetsList.innerHTML = "";
 
+    // 判断哪个预设与当前配置匹配（优先匹配用户预设，再匹配默认预设）
+    const matchingPreset = presets.find((p) => configsEqual(p.config, config));
+    const activePresetId = matchingPreset?.id ?? null;
+
     presets.forEach((preset) => {
-      const isActive =
-        preset.id === currentPresetId || (preset.isDefault && !currentPresetId);
+      const isActive = preset.id === activePresetId;
 
       const item = document.createElement("button");
       item.className = `preset-capsule group relative px-2 py-1 rounded-full text-xs font-medium cursor-pointer transition-all duration-200 ${
@@ -705,13 +722,16 @@ class PopupApp {
     const preset = this.state.presets.find((p) => p.id === id);
     if (!preset) return;
 
+    // 深拷贝预设配置，避免直接引用导致污染预设数据
+    const configCopy = JSON.parse(JSON.stringify(preset.config)) as OverlayConfig;
+
     try {
       await chrome.runtime.sendMessage({
         type: MESSAGE_TYPES.UPDATE_CONFIG,
-        config: preset.config,
+        config: configCopy,
       });
 
-      this.state.config = preset.config;
+      this.state.config = configCopy;
       this.state.currentPresetId = id;
       this.render();
     } catch (error) {
