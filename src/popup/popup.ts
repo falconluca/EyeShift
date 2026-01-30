@@ -114,10 +114,28 @@ class PopupApp {
       this.updateOpacity(parseInt(value));
     });
 
-    // 动画类型选择器
-    this.elements["animation-type"]?.addEventListener("change", (e) => {
-      const value = (e.target as HTMLSelectElement).value;
-      this.updateAnimation(value as any);
+    // 动画类型选择器 - 卡片网格
+    const hiddenInput = this.elements["animation-type"] as HTMLInputElement;
+
+    // 卡片选项点击
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.getAttribute("data-value");
+
+        if (value) {
+          // 更新隐藏 input 的值
+          hiddenInput.value = value;
+
+          // 更新选中状态样式
+          document.querySelectorAll(".animation-option").forEach((b) => {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+
+          // 触发动画更新
+          this.updateAnimation(value as any);
+        }
+      });
     });
 
     // 动画时长滑块
@@ -322,9 +340,19 @@ class PopupApp {
       }
     });
 
-    // 更新动画类型选择器
-    const animationTypeSelect = this.elements["animation-type"] as HTMLSelectElement;
-    animationTypeSelect.value = config.animation;
+    // 更新动画类型选择器 - 卡片网格
+    const hiddenInput = this.elements["animation-type"] as HTMLInputElement;
+    hiddenInput.value = config.animation;
+
+    // 更新选中状态样式
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      const value = btn.getAttribute("data-value");
+      if (value === config.animation) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
 
     // 更新动画时长滑块
     const animationDurationSlider = this.elements["animation-duration-slider"] as HTMLInputElement;
