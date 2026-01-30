@@ -830,19 +830,38 @@ class PopupApp {
   private async deleteWhitelistRule(id: string): Promise<void> {
     if (!this.state) return;
 
-    try {
-      await chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.DELETE_WHITELIST_RULE,
-        id,
-      });
+    // 捕获当前状态用于回调
+    const currentState = this.state;
 
-      this.state.whitelist = this.state.whitelist.filter((r) => r.id !== id);
-      // 重新检查当前网站的白名单状态
-      await this.checkWhitelistStatus();
-      this.render();
-    } catch (error) {
-      console.error("Failed to delete whitelist rule:", error);
-    }
+    // 使用自定义确认对话框
+    this.showConfirmDialog(
+      "删除规则",
+      "确定要删除这个白名单规则吗？",
+      async () => {
+        try {
+          const response = await chrome.runtime.sendMessage({
+            type: MESSAGE_TYPES.DELETE_WHITELIST_RULE,
+            id,
+          });
+
+          if (response.success) {
+            currentState.whitelist = currentState.whitelist.filter((r) => r.id !== id);
+            if (this.state) {
+              this.state.whitelist = currentState.whitelist;
+            }
+            // 重新检查当前网站的白名单状态
+            await this.checkWhitelistStatus();
+            this.render();
+            this.showToast("规则已删除");
+          } else if (response.error) {
+            this.showToast(response.error);
+          }
+        } catch (error) {
+          console.error("Failed to delete whitelist rule:", error);
+          this.showToast("删除失败");
+        }
+      }
+    );
   }
 
   /**

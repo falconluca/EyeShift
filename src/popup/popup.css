@@ -274,6 +274,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: 2px 0;
   padding: 0.6rem 0.75rem;
   background: white/70;
   backdrop-filter: blur(8px);
