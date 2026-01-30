@@ -31,6 +31,9 @@ class PopupApp {
     // 绑定事件
     this.bindEvents();
 
+    // 显示版本号
+    this.displayVersion();
+
     // 加载初始状态
     await this.loadState();
 
@@ -73,6 +76,7 @@ class PopupApp {
       "confirm-message",
       "confirm-cancel-btn",
       "confirm-ok-btn",
+      "app-version",
     ];
 
     ids.forEach((id) => {
@@ -862,6 +866,17 @@ class PopupApp {
         }
       }
     );
+  }
+
+  /**
+   * 显示版本号
+   */
+  private displayVersion(): void {
+    const versionEl = this.elements["app-version"] as HTMLElement;
+    if (versionEl) {
+      const manifest = chrome.runtime.getManifest();
+      versionEl.textContent = `v${manifest.version}`;
+    }
   }
 
   /**
