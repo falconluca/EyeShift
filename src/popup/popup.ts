@@ -1,5 +1,6 @@
 import type { OverlayConfig, Preset, WhitelistRule } from "../shared/types";
 import { MESSAGE_TYPES, MAX_PRESETS, MAX_PRESET_NAME_LENGTH } from "../shared/constants";
+import { i18n, t, setLanguage, type Language } from "../shared/i18n";
 
 /**
  * Popup 应用状态
@@ -40,6 +41,12 @@ class PopupApp {
     // 检查当前网站白名单状态
     await this.checkWhitelistStatus();
 
+    // 更新语言显示
+    this.updateLanguageDisplay();
+
+    // 更新所有 UI 文本
+    this.updateAllUIText();
+
     // 渲染 UI
     this.render();
   }
@@ -77,6 +84,9 @@ class PopupApp {
       "confirm-cancel-btn",
       "confirm-ok-btn",
       "app-version",
+      "language-btn",
+      "language-dropdown",
+      "current-lang-text",
     ];
 
     ids.forEach((id) => {
@@ -107,6 +117,29 @@ class PopupApp {
    * 绑定事件
    */
   private bindEvents(): void {
+    // 语言选择器
+    this.elements["language-btn"]?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.toggleLanguageDropdown();
+    });
+
+    // 点击外部关闭语言下拉菜单
+    document.addEventListener("click", () => {
+      this.hideLanguageDropdown();
+    });
+
+    // 语言选项
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const lang = (btn as HTMLElement).getAttribute("data-lang") as Language;
+        if (lang) {
+          this.changeLanguage(lang);
+          this.hideLanguageDropdown();
+        }
+      });
+    });
+
     // 切换按钮
     this.elements["toggle-button"]?.addEventListener("click", () =>
       this.handleToggle()
@@ -299,20 +332,20 @@ class PopupApp {
 
     if (isWhitelisted) {
       statusDot.classList.add("status-dot-whitelisted");
-      statusText.textContent = "白名单中";
-      toggleButton.textContent = "当前网站在白名单中";
+      statusText.textContent = t("status.whitelisted");
+      toggleButton.textContent = t("toggleButton.whitelisted");
       toggleButton.disabled = true;
       toggleButton.style.opacity = "0.5";
     } else if (config.enabled) {
       statusDot.classList.add("status-dot-enabled");
-      statusText.textContent = "已开启";
-      toggleButton.textContent = "关闭护眼模式";
+      statusText.textContent = t("status.enabled");
+      toggleButton.textContent = t("toggleButton.disable");
       toggleButton.disabled = false;
       toggleButton.style.opacity = "1";
     } else {
       statusDot.classList.add("status-dot-disabled");
-      statusText.textContent = "已关闭";
-      toggleButton.textContent = "开启护眼模式";
+      statusText.textContent = t("status.disabled");
+      toggleButton.textContent = t("toggleButton.enable");
       toggleButton.disabled = false;
       toggleButton.style.opacity = "1";
     }
@@ -490,11 +523,11 @@ class PopupApp {
         this.render();
       } else {
         // 可能是 content script 未加载，提示用户刷新
-        this.showToast("请刷新当前网页后重试");
+        this.showToast(t("toast.refreshRequired"));
       }
     } catch (error) {
       console.error("Failed to toggle overlay:", error);
-      this.showToast("请刷新当前网页后重试");
+      this.showToast(t("toast.refreshRequired"));
     }
   }
 
@@ -558,7 +591,7 @@ class PopupApp {
       });
     } catch (error) {
       console.error("Failed to update config:", error);
-      this.showToast("更新失败");
+      this.showToast(t("toast.updateFailed"));
     }
   }
 
@@ -595,7 +628,7 @@ class PopupApp {
   private showAddPresetModal(): void {
     // 检查预设数量是否已达到上限
     if (this.state && this.state.presets.length >= MAX_PRESETS) {
-      this.showToast(`最多支持${MAX_PRESETS}个预设`);
+      this.showToast(t("general.maxPresetsReached", { max: MAX_PRESETS }));
       return;
     }
 
@@ -623,13 +656,13 @@ class PopupApp {
     const name = input.value.trim();
 
     if (!name) {
-      this.showToast("请输入预设名称");
+      this.showToast(t("toast.enterPresetName"));
       return;
     }
 
     // 限制预设名称长度
     if (name.length > MAX_PRESET_NAME_LENGTH) {
-      this.showToast(`预设名称最多${MAX_PRESET_NAME_LENGTH}个字符`);
+      this.showToast(t("toast.presetNameTooLong", { max: MAX_PRESET_NAME_LENGTH }));
       return;
     }
 
@@ -648,13 +681,13 @@ class PopupApp {
         this.state.currentPresetId = response.preset?.id || null;
         this.renderPresets();
         this.hideAddPresetModal();
-        this.showToast("预设已保存");
+        this.showToast(t("general.presetSaved"));
       } else if (response.error) {
         this.showToast(response.error);
       }
     } catch (error) {
       console.error("Failed to add preset:", error);
-      this.showToast("保存失败");
+      this.showToast(t("toast.saveFailed"));
     }
   }
 
@@ -678,7 +711,7 @@ class PopupApp {
       this.render();
     } catch (error) {
       console.error("Failed to apply preset:", error);
-      this.showToast("应用预设失败");
+      this.showToast(t("general.applyPresetFailed"));
     }
   }
 
@@ -691,7 +724,7 @@ class PopupApp {
     // 检查是否是默认预设
     const preset = this.state.presets.find((p) => p.id === id);
     if (preset?.isDefault) {
-      this.showToast("默认预设不可删除");
+      this.showToast(t("general.defaultPresetCannotDelete"));
       return;
     }
 
@@ -700,8 +733,8 @@ class PopupApp {
 
     // 使用自定义确认对话框
     this.showConfirmDialog(
-      "删除预设",
-      "确定要删除这个预设吗？",
+      t("dialog.deletePresetTitle"),
+      t("dialog.deletePresetMessage"),
       async () => {
         try {
           const response = await chrome.runtime.sendMessage({
@@ -711,15 +744,17 @@ class PopupApp {
 
           if (response.success) {
             currentState.presets = currentState.presets.filter((p) => p.id !== id);
-            this.state.presets = currentState.presets;
+            if (this.state) {
+              this.state.presets = currentState.presets;
+            }
             this.renderPresets();
-            this.showToast("预设已删除");
+            this.showToast(t("general.presetDeleted"));
           } else if (response.error) {
             this.showToast(response.error);
           }
         } catch (error) {
           console.error("Failed to delete preset:", error);
-          this.showToast("删除失败");
+          this.showToast(t("general.addFailed")); // Using generic addFailed
         }
       }
     );
@@ -788,7 +823,7 @@ class PopupApp {
     const pattern = input.value.trim();
 
     if (!pattern) {
-      this.showToast("请输入规则");
+      this.showToast(t("toast.enterRule"));
       return;
     }
 
@@ -808,7 +843,7 @@ class PopupApp {
       }
     } catch (error) {
       console.error("Failed to add whitelist rule:", error);
-      this.showToast("添加失败");
+      this.showToast(t("whitelist.addFailed"));
     }
   }
 
@@ -839,8 +874,8 @@ class PopupApp {
 
     // 使用自定义确认对话框
     this.showConfirmDialog(
-      "删除规则",
-      "确定要删除这个白名单规则吗？",
+      t("dialog.deleteRuleTitle"),
+      t("dialog.deleteRuleMessage"),
       async () => {
         try {
           const response = await chrome.runtime.sendMessage({
@@ -856,13 +891,13 @@ class PopupApp {
             // 重新检查当前网站的白名单状态
             await this.checkWhitelistStatus();
             this.render();
-            this.showToast("规则已删除");
+            this.showToast(t("whitelist.ruleDeleted"));
           } else if (response.error) {
             this.showToast(response.error);
           }
         } catch (error) {
           console.error("Failed to delete whitelist rule:", error);
-          this.showToast("删除失败");
+          this.showToast(t("whitelist.deleteFailed"));
         }
       }
     );
@@ -891,6 +926,121 @@ class PopupApp {
     setTimeout(() => {
       toast.remove();
     }, 2000);
+  }
+
+  /**
+   * 切换语言下拉菜单
+   */
+  private toggleLanguageDropdown(): void {
+    const dropdown = this.elements["language-dropdown"] as HTMLDivElement;
+    if (dropdown) {
+      dropdown.classList.toggle("hidden");
+    }
+  }
+
+  /**
+   * 隐藏语言下拉菜单
+   */
+  private hideLanguageDropdown(): void {
+    const dropdown = this.elements["language-dropdown"] as HTMLDivElement;
+    if (dropdown) {
+      dropdown.classList.add("hidden");
+    }
+  }
+
+  /**
+   * 更改语言
+   */
+  private changeLanguage(language: Language): void {
+    setLanguage(language);
+    this.updateLanguageDisplay();
+    this.updateAllUIText();
+    this.render();
+  }
+
+  /**
+   * 更新语言显示
+   */
+  private updateLanguageDisplay(): void {
+    const currentLangText = this.elements["current-lang-text"] as HTMLSpanElement;
+    const lang = i18n.getLanguage();
+    if (currentLangText) {
+      const langMap: Record<Language, string> = {
+        "zh-CN": "中",
+        "en": "EN",
+        "ja": "日",
+      };
+      currentLangText.textContent = langMap[lang];
+    }
+
+    // 更新语言选项的选中状态
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      const btnLang = btn.getAttribute("data-lang");
+      if (btnLang === lang) {
+        btn.classList.add("bg-primary-50", "text-primary");
+      } else {
+        btn.classList.remove("bg-primary-50", "text-primary");
+      }
+    });
+  }
+
+  /**
+   * 更新所有 UI 文本
+   */
+  private updateAllUIText(): void {
+    // 更新标签页
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      const tab = btn.getAttribute("data-tab");
+      if (tab === "general") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.general");
+      } else if (tab === "advanced") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.advanced");
+      } else if (tab === "whitelist") {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t("tabs.whitelist");
+      }
+    });
+
+    // 更新通用设置标签 - 使用 data-i18n 属性
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) {
+        if (el.tagName === "INPUT") {
+          (el as HTMLInputElement).placeholder = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      }
+    });
+
+    // 更新动画类型选项文本
+    const animationOptions: Record<string, string> = {
+      "expand": "advanced.animations.expand",
+      "fade": "advanced.animations.fade",
+      "slide-vertical": "advanced.animations.slide-vertical",
+      "slide-horizontal": "advanced.animations.slide-horizontal",
+      "rotate-scale": "advanced.animations.rotate-scale",
+      "ripple": "advanced.animations.ripple",
+    };
+
+    document.querySelectorAll(".animation-option").forEach((btn) => {
+      const value = btn.getAttribute("data-value");
+      if (value && animationOptions[value]) {
+        const span = btn.querySelector("span");
+        if (span) span.textContent = t(animationOptions[value]);
+      }
+    });
+
+    // 更新白名单通配符说明（需要保留 HTML 标签）
+    const wildcardDesc = document.querySelector("#add-whitelist-modal p.text-xs.text-accent-600");
+    if (wildcardDesc && wildcardDesc !== null) {
+      wildcardDesc.innerHTML = t("whitelist.wildcardDescription", {
+        code1: '<code class="bg-white/60 px-1.5 py-0.5 rounded font-mono">*.google.com</code>',
+        code2: '<code class="bg-white/60 px-1.5 py-0.5 rounded font-mono">github.com/*</code>',
+      });
+    }
   }
 }
 

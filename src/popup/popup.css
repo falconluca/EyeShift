@@ -555,17 +555,41 @@ button:disabled {
   transform: translateY(0);
 }
 
-/* Info button */
-#hint-btn {
+/* Language selector button */
+#language-btn {
   transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-#hint-btn:hover {
+#language-btn:hover {
   transform: scale(1.1) rotate(5deg);
 }
 
-#hint-btn:active {
+#language-btn:active {
   transform: scale(1) rotate(0deg);
+}
+
+/* Language dropdown */
+#language-dropdown {
+  animation: scaleIn 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: top right;
+}
+
+.lang-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.lang-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.lang-option:hover::before {
+  opacity: 1;
 }
 
 /* Animation Type - Card Grid */
