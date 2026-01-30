@@ -6,8 +6,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
-
 ## Quick Start
 
 ```bash
@@ -21,13 +19,9 @@ npm run dev
 # 打开 chrome://extensions/ → 启用"开发者模式" → 加载已解压的扩展程序 → 选择 dist 目录
 ```
 
----
-
 ## Preview
 
 ![EyeShift Screenshot](public/screenshot.png)
-
----
 
 ## Features
 
@@ -39,8 +33,6 @@ npm run dev
 | **预设系统** | 保存多组配置，支持自定义预设（最多 12 个）                     |
 | **白名单**   | 通配符规则匹配，指定网站不启用护眼模式                         |
 | **多语言**   | 支持简体中文、English、日本語                                  |
-
----
 
 ## Configuration
 
@@ -66,8 +58,6 @@ npm run dev
 - `*.google.com` — 匹配所有 Google 子域名
 - `github.com/*` — 匹配 GitHub 所有路径
 - `*.zhihu.com/**` — 匹配知乎子域名的所有路径（多层）
-
----
 
 ## Architecture
 
@@ -108,8 +98,6 @@ npm run dev
 | [src/shared/utils/whitelist.ts](src/shared/utils/whitelist.ts)       | 白名单匹配算法      |
 | [src/shared/types/index.ts](src/shared/types/index.ts)               | TypeScript 类型定义 |
 
----
-
 ## Development
 
 ### 构建说明
@@ -143,8 +131,6 @@ npm run test:ui
 npm run test:run
 ```
 
----
-
 ## Directory Structure
 
 ```
@@ -165,8 +151,6 @@ EyeShift/
 └── build.js                  # 自定义构建脚本
 ```
 
----
-
 ## Design System
 
 | 属性   | 值                |
@@ -175,8 +159,6 @@ EyeShift/
 | 主色调 | Teal (#0D9488)    |
 | 强调色 | Orange (#F97316)  |
 | 字体   | Plus Jakarta Sans |
-
----
 
 ## License
 
