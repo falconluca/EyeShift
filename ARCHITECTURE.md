@@ -335,3 +335,55 @@ const STORAGE_KEYS = {
 - 不同网站的兼容性
 - 边界情况处理
 - 性能测试
+
+## 11. 配置参数（蒙版）
+
+本节为配置参数的单一信息源（README 仅保留功能粒度），与 `src/shared/constants/index.ts` 对齐：
+
+| 参数 | 类型 | 取值 / 说明 | 默认值 |
+| ---- | ---- | ----------- | ------ |
+| `enabled` | boolean | 蒙版开关 | `false` |
+| `color` | string | `warm` / `gray` / `sepia` / `custom` | `warm` |
+| `opacity` | number | 0–100（Popup 滑杆） | `30` |
+| `animation` | string | 6 种，见下方动画清单 | `expand` |
+| `animationDuration` | number | 500–2000 ms（滑杆步进 100） | `1000` |
+
+- 动画清单（`ANIMATION_TYPES`，constants:127）：扩散收缩（expand）、淡入淡出（fade）、上下滑动（slide-vertical）、左右滑动（slide-horizontal）、旋转缩放（rotate-scale）、波纹扩散（ripple）。
+- 预设约束：`MAX_PRESETS = 7`，预设名长度上限 10（constants:15–16）。
+- 调试开关：`DEBUG = true`（constants:117，当前源码默认开启），日志前缀 `[EyeShift]`。
+
+## 12. 设计系统（实际生效）
+
+以 `tailwind.config.js` 为准绳；本文档其他小节的历史描述与之不一致时，以本节为准。
+
+| 属性 | 值 |
+| ---- | -- |
+| 风格 | Flat Design |
+| 主色调 | Indigo `#4F46E5` |
+| 强调色 | Orange `#F97316` |
+| 字体 | Fredoka（display 标题）/ Nunito（body 正文） |
+
+## 13. 核心文件与目录
+
+仅列核心文件与目录，完整结构以仓库为准：
+
+| 文件 / 目录 | 职责 |
+| ----------- | ---- |
+| [src/content/overlay.ts](src/content/overlay.ts) | 蒙版注入与动画管理 |
+| [src/background/service-worker.ts](src/background/service-worker.ts) | 消息处理、状态管理 |
+| [src/popup/](src/popup/) | Popup 界面（Tailwind CSS） |
+| [src/shared/utils/whitelist.ts](src/shared/utils/whitelist.ts) | 白名单匹配算法（whitelist.test.ts 覆盖） |
+| [src/shared/types/index.ts](src/shared/types/index.ts) | TypeScript 类型定义 |
+| [src/shared/constants/index.ts](src/shared/constants/index.ts) | 常量：默认配置 / 预设 / 动画 / 调试开关 |
+| [src/shared/i18n/](src/shared/i18n/) | 多语言（zh-CN / en / ja） |
+| [public/](public/) | 静态资源：manifest.json 与插件图标 |
+| `build.js` | 自定义构建脚本 |
+| `dist/` | 构建输出（加载到 Chrome 的目录） |
+
+构建产物格式（`build.js`）：
+
+| 构建 | 输出 | 格式 |
+| ---- | ---- | ---- |
+| Popup | `dist/popup/` | ES Modules（code splitting） |
+| Content Script | `dist/content.js` | IIFE（依赖内联） |
+| Background | `dist/background.js` | ES Module |
